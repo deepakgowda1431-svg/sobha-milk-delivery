@@ -54,13 +54,43 @@ small.hint{color:#64748b}
 footer{font-size:12px;color:#64748b;text-align:center;padding:12px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat strong{font-size:18px}.controls{grid-template-columns:1fr}form.add-grid{grid-template-columns:1fr 1fr}form.add-grid .wide{grid-column:1/-1}}
 </style>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBO654Gg0dQXBXBrs8GPf1dcb7Z0TCFmP0",
+  authDomain: "sobha-forest-view-delivery.firebaseapp.com",
+  databaseURL: "https://sobha-forest-view-delivery-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "sobha-forest-view-delivery",
+  storageBucket: "sobha-forest-view-delivery.firebasestorage.app",
+  messagingSenderId: "143906089269",
+  appId: "1:143906089269:web:9a858c9170e0cfcacac47c"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.database();
+
+</script>
 </head>
 <body>
 <header>
   <h1>Sobha Forest View</h1>
   <p>Milk &amp; Curd Delivery App · Block-wise daily delivery</p>
 </header>
-<main>
+<section id="loginPanel" class="panel" style="max-width:420px;margin:25px auto">
+  <h2>Admin Login</h2>
+  <label>Email address</label>
+  <input id="loginEmail" type="text" placeholder="Admin email">
+  <label>Password</label>
+  <input id="loginPassword" type="password" placeholder="Admin password">
+  <button id="loginButton" type="button" style="margin-top:12px">Login</button>
+  <p id="loginMessage"></p>
+</section>
+
+<main id="appMain" hidden>
   <div class="stats">
     <div class="stat"><small>Customer orders</small><strong id="orderCount">43</strong></div>
     <div class="stat"><small>Milk / day</small><strong id="milkTotal">—</strong></div>
@@ -172,8 +202,22 @@ for(let b=1;b<=5;b++) for(let floor=0;floor<=20;floor++) for(let h=1;h<=6;h++) a
 for(let b=6;b<=7;b++) for(let floor=0;floor<=26;floor++) for(let h=1;h<=6;h++) allFlats.push({block:b,flat:String(b*1000+floor*10+h)});
 for(let floor=1;floor<=17;floor++) for(let h=1;h<=6;h++) allFlats.push({block:8,flat:String(8000+floor*10+h)});
 function save(){
- try { localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); storageAvailable=true; $("saveWarning").hidden=true; }
- catch(e) { storageAvailable=false; $("saveWarning").hidden=false; }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    storageAvailable = true;
+    $("saveWarning").hidden = true;
+  } catch(e) {
+    storageAvailable = false;
+    $("saveWarning").hidden = false;
+  }
+
+  if (auth.currentUser) {
+    db.ref("deliveryData").set(data)
+      .catch(error => {
+        console.error("Firebase save error:", error);
+        $("saveWarning").hidden = false;
+      });
+  }
 }
 function fmt(n){return Number.isInteger(n)?String(n):n.toFixed(1);}
 function render(){
