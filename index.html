@@ -5,25 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sobha Forest View – Milk Delivery</title>
 <style>
-:root{--navy:#17324d;--blue:#2563eb;--bg:#f3f6fa;--line:#dce4ee;--green:#16834a}
+:root{--navy:#17324d;--blue:#2563eb;--bg:#f3f6fa;--line:#dce4ee;--green:#16834a;--red:#b42318;--orange:#ea580c;--amber:#d97706}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#17212b;-webkit-tap-highlight-color:transparent}
-header{background:var(--navy);color:white;padding:16px}
-.header-row{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-header h1{font-size:21px;margin:0 0 5px}
-header p{margin:0;color:#dce8f4;font-size:13px}
+header{background:var(--navy);color:white;padding:14px 16px}
+.header-row{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0 0 3px}
+header p{margin:0;color:#dce8f4;font-size:12px}
 .auth-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sync-pill{font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff}
-main{max-width:1100px;margin:0 auto;padding:14px}
+.sync-pill{font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}
+.role-pill{font-size:11px;padding:5px 9px;border-radius:999px;background:#2563eb;color:#fff;font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab-btn{background:#e8eef5;color:#203247;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;min-height:42px}
+.tab-btn.active{background:var(--navy);color:#fff}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
 .type-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.type-stat{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfdff}
+.type-stat{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfdff;display:flex;align-items:center;gap:10px}
+.type-stat img{width:42px;height:42px;border-radius:6px;object-fit:contain;flex-shrink:0}
 .type-stat small{display:block;color:#64748b;font-size:11px}
-.type-stat strong{display:block;font-size:18px;margin-top:4px}
-.payment-summary{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
-.payment-summary span{background:#f1f5f9;border-radius:8px;padding:8px 10px}
-select.payment{padding:8px;border-radius:7px;border:1px solid #cbd5e1;min-height:38px;font-size:14px}
-@media(max-width:600px){.type-stats{grid-template-columns:repeat(2,1fr)}}
+.type-stat strong{display:block;font-size:17px;margin-top:2px}
+.price-tag{font-size:11px;color:#0f766e;font-weight:700}
+.payment-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pay-card{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px}
+.pay-card small{display:block;color:#64748b;font-size:11px}
+.pay-card strong{display:block;font-size:17px;margin-top:4px;color:#17324d}
+.pay-card.paid strong{color:var(--green)}
+.pay-card.pending strong{color:var(--red)}
 .stat{background:white;border:1px solid var(--line);border-radius:12px;padding:12px}
 .stat small{display:block;color:#64748b;font-size:12px}
 .stat strong{display:block;font-size:21px;margin-top:5px}
@@ -31,31 +39,63 @@ select.payment{padding:8px;border-radius:7px;border:1px solid #cbd5e1;min-height
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{font-size:12px;color:#526173;display:block;margin-bottom:5px}
 input,select,button{font:inherit}
-input[type=text],input[type=number],input[type=password],select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;background:white;min-width:0;font-size:16px}
-.toggle{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;min-height:36px}
+input[type=text],input[type=tel],input[type=number],input[type=password],select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;min-width:0;font-size:16px}
+.toggle-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;min-height:36px;cursor:pointer}
 .toggle input{width:20px;height:20px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button{border:0;border-radius:8px;padding:11px 14px;min-height:42px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
+button{border:0;border-radius:8px;padding:10px 13px;min-height:42px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
 button.secondary{background:#e8eef5;color:#203247}
 button.green{background:var(--green)}
-button.danger{background:#b42318}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px}
+button.danger{background:var(--red)}
+button.wa{background:#16a34a;color:#fff;padding:6px 10px;min-height:34px;font-size:12px}
+button.small{padding:6px 9px;min-height:32px;font-size:12px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap}
 .section-title h2{font-size:17px;margin:0}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;min-width:690px}
-th,td{padding:10px 8px;border-bottom:1px solid #e7edf3;text-align:left;font-size:13px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th,td{padding:9px 8px;border-bottom:1px solid #e7edf3;text-align:left;font-size:13px;vertical-align:middle}
 th{background:#f7f9fc;color:#526173;font-size:12px;position:sticky;top:0}
 .flat{font-weight:700;color:#17324d}
-.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;background:#eef3f8}
+.pkt-inline{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.pkt-inline img{width:26px;height:26px;border-radius:4px;flex-shrink:0}
+.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;background:#eef3f8;font-weight:600}
 .status{display:flex;align-items:center;gap:6px;white-space:nowrap;min-height:36px}
 .status input{width:20px;height:20px}
-.note{color:#a15c00;font-size:11px;margin-top:3px;display:inline-block}
+.note{color:#a15c00;font-size:11px;margin-top:2px;display:inline-block}
+.phone-link{font-size:12px;color:#1d4ed8;text-decoration:none;display:block;margin-top:2px}
 .empty{text-align:center;padding:28px;color:#64748b}
 form.add-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 form.add-grid .wide{grid-column:1/-1}
-small.hint{color:#64748b}
+.proof-actions{display:flex;gap:4px;flex-wrap:wrap}
+.row-actions{display:flex;gap:4px;flex-wrap:wrap}
+select.payment{padding:7px;border-radius:7px;border:1px solid #cbd5e1;min-height:36px;font-size:13px;min-width:95px}
+.login-box{max-width:430px;margin:24px auto}
+.login-role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.login-role-tabs button.active{background:var(--navy);color:#fff}
+.db-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.db-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.db-card.done{background:#f0fdf4;border-color:#86efac}
+.db-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.db-chip{display:inline-flex;align-items:center;gap:5px;background:#f1f5f9;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700}
+.db-chip img{width:24px;height:24px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-box{background:white;border-radius:12px;padding:14px;max-width:500px;width:100%;max-height:90vh;overflow:auto}
+.modal-box img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);margin:10px 0}
+small.hint{color:#64748b;display:block;margin-top:6px}
 footer{font-size:12px;color:#64748b;text-align:center;padding:12px}
-@media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat strong{font-size:18px}.controls{grid-template-columns:1fr}form.add-grid{grid-template-columns:1fr 1fr}form.add-grid .wide{grid-column:1/-1}}
+@media(max-width:750px){.payment-grid{grid-template-columns:repeat(2,1fr)}.db-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.type-stats{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat strong{font-size:18px}.controls{grid-template-columns:1fr}form.add-grid{grid-template-columns:1fr 1fr}form.add-grid .wide{grid-column:1/-1}}
+@media print{
+  body{background:#fff}
+  header,.tabs,.no-print,#loginPanel,#addPanel,#saveWarning,#proofModal,footer{display:none!important}
+  main{max-width:none;padding:0}
+  .panel{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  table{min-width:0;font-size:11px}
+  th,td{padding:5px 6px}
+  .print-only{display:block!important}
+}
+.print-only{display:none;font-size:14px;font-weight:700;margin-bottom:8px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -70,9 +110,7 @@ const firebaseConfig = {
   messagingSenderId: "143906089269",
   appId: "1:143906089269:web:9a858c9170e0cfcacac47c"
 };
-
 firebase.initializeApp(firebaseConfig);
-
 const auth = firebase.auth();
 const db = firebase.database();
 </script>
@@ -82,392 +120,37 @@ const db = firebase.database();
   <div class="header-row">
     <div>
       <h1>Sobha Forest View</h1>
-      <p>Milk &amp; Curd Delivery App · Block-wise daily delivery</p>
+      <p>Milk &amp; Curd Delivery App · Nandini Blue / Orange / Green &amp; Regular Curd</p>
     </div>
     <div class="auth-bar" id="headerAuthBar" hidden>
+      <span class="role-pill" id="roleBadge">Admin</span>
       <span class="sync-pill" id="syncStatus">Checking…</span>
-      <button class="secondary" id="logoutButton" type="button">Logout</button>
+      <button class="secondary small" id="logoutButton" type="button">Logout</button>
     </div>
   </div>
 </header>
 
-<section id="loginPanel" class="panel" style="max-width:420px;margin:25px auto">
-  <h2>Admin Login</h2>
+<section id="loginPanel" class="panel login-box">
+  <h2 style="margin:0 0 12px">Login</h2>
+  <div class="login-role-tabs">
+    <button type="button" id="roleAdminBtn" class="active">Admin Login</button>
+    <button type="button" id="roleBoyBtn" class="secondary">Delivery Boy Login</button>
+  </div>
   <label for="loginEmail">Email address</label>
   <input id="loginEmail" type="text" autocomplete="username" placeholder="Admin email">
-  <label for="loginPassword">Password</label>
-  <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Admin password">
-  <button id="loginButton" type="button" style="margin-top:12px">Login</button>
-  <p id="loginMessage"></p>
+  <label for="loginPassword" style="margin-top:8px">Password</label>
+  <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
+  <button id="loginButton" type="button" style="margin-top:12px;width:100%">Login as Admin</button>
+  <p id="loginMessage" style="font-size:13px;margin:10px 0 0"></p>
+  <small class="hint">Both roles use your existing Firebase Authentication. Delivery Boy view shows flat list, packet photos, and delivery checkboxes only.</small>
 </section>
 
 <main id="appMain" hidden>
-  <div class="stats">
-    <div class="stat"><small>Customer orders</small><strong id="orderCount">43</strong></div>
-    <div class="stat"><small>Milk / day</small><strong id="milkTotal">—</strong></div>
-    <div class="stat"><small>Curd / day</small><strong id="curdTotal">—</strong></div>
+  <div class="print-only" id="printHeader">Sobha Forest View – Milk Delivery Report</div>
+
+  <div class="tabs no-print" id="viewTabs">
+    <button type="button" class="tab-btn active" id="tabAdmin">Admin / Orders</button>
+    <button type="button" class="tab-btn" id="tabDeliveryBoy">Delivery Boy List</button>
   </div>
 
-  <section class="panel">
-    <div class="section-title"><h2>Milk type totals · per day</h2></div>
-    <div class="type-stats">
-      <div class="type-stat"><small>Blue</small><strong id="blueTotal">0 L</strong></div>
-      <div class="type-stat"><small>Green</small><strong id="greenTotal">0 L</strong></div>
-      <div class="type-stat"><small>Red</small><strong id="redTotal">0 L</strong></div>
-      <div class="type-stat"><small>Black</small><strong id="blackTotal">0 L</strong></div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="section-title"><h2>Payment summary</h2></div>
-    <div class="payment-summary">
-      <span>Paid: <strong id="paidCount">0</strong></span>
-      <span>Pending: <strong id="pendingCount">0</strong></span>
-      <span>Total orders: <strong id="paymentTotal">0</strong></span>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="controls">
-      <div><label for="blockFilter">Select block</label>
-        <select id="blockFilter"><option value="all">All Blocks</option>
-          <option value="1">Block 1</option><option value="2">Block 2</option>
-          <option value="3">Block 3</option><option value="4">Block 4</option>
-          <option value="5">Block 5</option><option value="6">Block 6</option>
-          <option value="7">Block 7</option><option value="8">Block 8</option>
-        </select>
-      </div>
-      <div><label for="search">Search flat number</label><input id="search" type="text" inputmode="numeric" placeholder="e.g. 8024"></div>
-    </div>
-    <label class="toggle"><input id="orderedOnly" type="checkbox" checked> Show only ordered flats</label>
-    <div class="actions">
-      <button class="green" id="showAdd" type="button">+ Add new entry</button>
-      <button class="secondary" id="resetStatus" type="button">Reset delivery status</button>
-      <button class="secondary" id="exportCsv" type="button">Download Excel/CSV</button>
-      <button class="secondary" id="backupJson" type="button">Backup all data</button>
-      <button class="secondary" id="restoreJson" type="button">Restore backup</button>
-      <input id="backupFile" type="file" accept=".json,application/json" hidden>
-    </div>
-    <small class="hint">Untick “Show only ordered flats” to display every flat in the selected block.</small>
-  </section>
-
-  <section class="panel" id="addPanel" hidden>
-    <div class="section-title"><h2>Add / update customer order</h2><button class="secondary" id="closeAdd" type="button">Close</button></div>
-    <form id="addForm" class="add-grid">
-      <div><label>Block</label><select id="newBlock" required>
-        <option value="1">Block 1</option><option value="2">Block 2</option><option value="3">Block 3</option><option value="4">Block 4</option><option value="5">Block 5</option><option value="6">Block 6</option><option value="7">Block 7</option><option value="8">Block 8</option>
-      </select></div>
-      <div><label>Flat number</label><input id="newFlat" type="text" inputmode="numeric" required placeholder="e.g. 8024"></div>
-      <div><label>Milk type</label><select id="newType"><option value="Blue">Blue</option><option value="Green">Green</option><option value="Red">Red</option><option value="Black">Black</option></select></div>
-      <div><label>Milk quantity (L)</label><input id="newMilk" type="number" min="0" step="0.5" value="0"></div>
-      <div><label>Additional milk type</label><select id="newExtraType"><option value="">None</option><option value="Blue">Blue</option><option value="Green">Green</option><option value="Red">Red</option><option value="Black">Black</option></select></div>
-      <div><label>Additional milk quantity (L)</label><input id="newExtraMilk" type="number" min="0" step="0.5" value="0"></div>
-      <div><label>Curd type</label><select id="newCurdType"><option value="Regular">Regular</option><option value="Set">Set</option><option value="Cup">Cup</option><option value="Other">Other</option></select></div>
-      <div><label>Curd quantity (L)</label><input id="newCurd" type="number" min="0" step="0.5" value="0"></div>
-      <div><label>Additional curd type</label><select id="newExtraCurdType"><option value="">None</option><option value="Regular">Regular</option><option value="Set">Set</option><option value="Cup">Cup</option><option value="Other">Other</option></select></div>
-      <div><label>Additional curd quantity (L)</label><input id="newExtraCurd" type="number" min="0" step="0.5" value="0"></div>
-      <div><label>Payment status</label><select id="newPayment"><option value="Pending">Pending</option><option value="Paid">Paid</option></select></div>
-      <div><label>Note (optional)</label><input id="newNote" type="text" placeholder="Coupon not given, etc."></div>
-      <div class="wide"><button type="submit">Save entry</button></div>
-    </form>
-  </section>
-
-  <section class="panel" id="saveWarning" hidden style="border-color:#d97706;background:#fffbeb;color:#92400e">
-    <strong>Sync/storage warning:</strong> Changes may not survive closing this page. Download a JSON backup regularly.
-  </section>
-  <section class="panel">
-    <div class="section-title"><h2 id="listHeading">All Blocks – Ordered flats</h2><span class="pill" id="visibleCount">43 shown</span></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Block</th><th>Flat No.</th><th>Milk order</th><th>Curd</th><th>Note</th><th>Delivered</th><th>Payment</th><th>Action</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-    <div id="empty" class="empty" hidden>No flats match this selection.</div>
-  </section>
-  <footer>Data is saved in this browser and synced to Firebase Realtime Database after login. Use Backup all data regularly.</footer>
-</main>
-
-<script>
-const RTDB_PATH = "deliveryData";
-const STORAGE_KEY = "sfv_delivery_data_v2";
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-
-function normalizeRecord(x, i = 0) {
-  return {
-    id: x.id || Date.now() + i,
-    block: Number(x.block) || 1,
-    flat: String(x.flat || "").trim(),
-    type: x.type || "",
-    milk: Number(x.milk) || 0,
-    extraType: x.extraType || "",
-    extraMilk: Number(x.extraMilk) || 0,
-    curd: Number(x.curd) || 0,
-    curdType: x.curdType || "Regular",
-    extraCurd: Number(x.extraCurd) || 0,
-    extraCurdType: x.extraCurdType || "",
-    note: x.note || "",
-    done: Boolean(x.done),
-    payment: x.payment === "Paid" ? "Paid" : "Pending",
-    updatedAt: Number(x.updatedAt) || 0
-  };
-}
-
-const orders = [
-[1,"1071","Red",0.5,0.5,""],
-[2,"2062","Blue",1,0,""],
-[3,"3066","Blue",1,0,""],[3,"3096","Green",1.5,0,""],[3,"3103","Blue",1.5,0,""],
-[4,"4065","Blue",1,0,""],[4,"4096","Blue",1,0,""],[4,"4113","Red",2.5,0,""],[4,"4136","Blue",1,0,""],[4,"4155","",0,0,"Collect coupons back"],
-[5,"5062","Red",1.5,0,""],[5,"5153","Red",2,0,""],[5,"5171","Blue",1,0.5,""],
-[6,"6064","Blue",1,0,""],[6,"6065","Blue",1,0,""],[6,"6066","Blue",1,0,""],[6,"6152","",0,0,"Collect coupons"],[6,"6195","Blue",1,0,""],[6,"6223","Blue",0.5,0.5,""],[6,"6226","Blue",1.5,0,""],[6,"6251","Blue",0.5,0.5,""],[6,"6252","Blue",0.5,0.5,""],
-[7,"7103","Blue",2,0,""],[7,"7126","Blue",1,0,""],[7,"7134","Blue",1,0.5,"", "Green",0.5],[7,"7151","Blue",1,0,"", "Green",0.5],[7,"7164","Green",1,0,""],[7,"7165","Red",2,0,""],[7,"7223","Blue",1,0,""],[7,"7232","Blue",1,0.5,""],[7,"7251","Red",1,0.5,""],[7,"7252","Red",1,0.5,""],
-[8,"8014","Red",1,0,""],[8,"8024","Blue",0.5,0,""],[8,"8031","Blue",0.5,0,""],[8,"8041","Blue",1.5,0.5,""],[8,"8053","Green",1,0.5,""],[8,"8065","Red",0.5,0,""],[8,"8075","Blue",1,0.5,""],[8,"8092","Blue",2,0,"Coupons not given"],[8,"8112","Green",1,0.5,""],[8,"8122","Blue",0.5,0,""],[8,"8145","Blue",3,0,""]
-].map((x,i)=>normalizeRecord({id:i+1,block:x[0],flat:x[1],type:x[2],milk:x[3],curd:x[4],note:x[5],extraType:x[6]||"",extraMilk:x[7]||0,done:false,payment:"Pending",updatedAt:0},i));
-
-let storageAvailable = true;
-let data = orders.map((x,i)=>normalizeRecord(x,i));
-let lastUpdatedAt = 0;
-let rtdbRef = null;
-let rtdbListener = null;
-
-function mergeWithSeed(records) {
-  const clean = (Array.isArray(records) ? records : Object.values(records || {}))
-    .filter(x => x && x.flat)
-    .map((x, i) => normalizeRecord(x, i));
-  const map = new Map(clean.map(x => [String(x.flat), x]));
-  const merged = orders.map((o, i) => normalizeRecord({ ...o, ...(map.get(String(o.flat)) || {}), id: o.id, block: o.block, flat: o.flat }, i));
-  map.forEach((v, k) => { if (!orders.some(o => String(o.flat) === k)) merged.push(v); });
-  return merged;
-}
-
-try {
-  const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem("sfv_delivery_data");
-  const saved = JSON.parse(raw || "null");
-  if (Array.isArray(saved)) {
-    data = mergeWithSeed(saved);
-    lastUpdatedAt = Math.max(0, ...data.map(x => x.updatedAt || 0));
-  }
-} catch (e) { storageAvailable = false; }
-
-const allFlats = [];
-for(let b=1;b<=5;b++) for(let floor=0;floor<=20;floor++) for(let h=1;h<=6;h++) allFlats.push({block:b,flat:String(b*1000+floor*10+h)});
-for(let b=6;b<=7;b++) for(let floor=0;floor<=26;floor++) for(let h=1;h<=6;h++) allFlats.push({block:b,flat:String(b*1000+floor*10+h)});
-for(let floor=1;floor<=17;floor++) for(let h=1;h<=6;h++) allFlats.push({block:8,flat:String(8000+floor*10+h)});
-
-function saveLocal() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    storageAvailable = true;
-    $("saveWarning").hidden = true;
-  } catch (e) {
-    storageAvailable = false;
-    $("saveWarning").hidden = false;
-  }
-}
-
-function save() {
-  lastUpdatedAt = Math.max(lastUpdatedAt, Date.now(), ...data.map(x => x.updatedAt || 0));
-  saveLocal();
-  if (auth.currentUser && rtdbRef) {
-    $("syncStatus").textContent = "Saving…";
-    rtdbRef.set(data)
-      .then(() => { $("syncStatus").textContent = "RTDB Synced"; $("saveWarning").hidden = true; })
-      .catch(error => {
-        console.error("Firebase save error:", error);
-        $("syncStatus").textContent = "Local (retry)";
-        $("saveWarning").hidden = false;
-      });
-  }
-}
-
-function fmt(n){return Number.isInteger(n)?String(n):n.toFixed(1);}
-
-function render(){
- const block=$("blockFilter").value, only=$("orderedOnly").checked, q=$("search").value.trim();
- let list;
- if(only) list=data.filter(x=>(block==="all"||x.block===+block)&&(!q||x.flat.includes(q)));
- else {
-   const base=allFlats.filter(x=>(block==="all"||x.block===+block)&&(!q||x.flat.includes(q)));
-   list=base.map(f=>data.find(x=>x.flat===f.flat)||{...f,type:"",milk:0,curd:0,note:"",done:false,unregistered:true});
-   data.filter(x=>x.flat && !allFlats.some(f=>f.flat===x.flat) && (block==="all"||x.block===+block) && (!q||x.flat.includes(q))).forEach(x=>list.push(x));
- }
- list.sort((a,b)=>a.block-b.block||Number(a.flat)-Number(b.flat));
- $("rows").innerHTML="";
- for(const x of list){
-   const tr=document.createElement("tr");
-   const order=x.milk>0?`${fmt(x.milk)} L ${esc(x.type)}`:"—";
-   const extra=x.extraMilk>0?`<br>+ ${fmt(x.extraMilk)} L ${esc(x.extraType)}`:"";
-   const curdParts=[];
-   if(x.curd>0)curdParts.push(`${fmt(x.curd)} L ${esc(x.curdType||"Regular")}`);
-   if((x.extraCurd||0)>0)curdParts.push(`${fmt(x.extraCurd)} L ${esc(x.extraCurdType||"Regular")}`);
-   const curd=curdParts.length?curdParts.join(" + "):"—";
-   tr.innerHTML=`<td>Block ${x.block}</td><td class="flat">${esc(x.flat)}</td><td>${order}${extra}</td><td>${curd}</td><td>${x.note?`<span class="note">${esc(x.note)}</span>`:"—"}</td><td><label class="status"><input type="checkbox" ${x.done?"checked":""} ${x.unregistered?"disabled":""}> ${x.done?"Done":"Pending"}</label></td><td>${x.unregistered?"—":`<select class="payment"><option value="Pending" ${(x.payment||"Pending")==="Pending"?"selected":""}>Pending</option><option value="Paid" ${x.payment==="Paid"?"selected":""}>Paid</option></select>`}</td><td>${x.unregistered?"—":`<button class="secondary edit" type="button">Edit</button>`}</td>`;
-   const cb=tr.querySelector('input[type=checkbox]');
-   if(cb&&!x.unregistered) cb.addEventListener("change",()=>{const item=data.find(y=>y.flat===x.flat);item.done=cb.checked;item.updatedAt=Date.now();save();render();});
-   const pay=tr.querySelector(".payment");
-   if(pay) pay.addEventListener("change",()=>{const item=data.find(y=>y.flat===x.flat);item.payment=pay.value;item.updatedAt=Date.now();save();render();});
-   const edit=tr.querySelector(".edit");
-   if(edit) edit.addEventListener("click",()=>editItem(x.flat));
-   $("rows").appendChild(tr);
- }
- $("empty").hidden=list.length!==0;
- $("visibleCount").textContent=`${list.length} shown`;
- $("listHeading").textContent=`${block==="all"?"All Blocks":"Block "+block} – ${only?"Ordered flats":"All flats"}`;
- const totalMilk=data.reduce((s,x)=>s+x.milk+(x.extraMilk||0),0), totalCurd=data.reduce((s,x)=>s+x.curd+(x.extraCurd||0),0);
- const milkBy={Blue:0,Green:0,Red:0,Black:0};
- data.forEach(x=>{if(x.type&&milkBy[x.type]!==undefined)milkBy[x.type]+=x.milk;if(x.extraType&&milkBy[x.extraType]!==undefined)milkBy[x.extraType]+=(x.extraMilk||0);});
- Object.keys(milkBy).forEach(t=>$(t.toLowerCase()+"Total").textContent=fmt(milkBy[t])+" L");
- const hasOrder=x=>x.milk>0||x.curd>0||(x.extraMilk||0)>0||(x.extraCurd||0)>0;
- const paid=data.filter(x=>x.payment==="Paid").length, pending=data.filter(x=>x.payment!=="Paid"&&hasOrder(x)).length;
- $("paidCount").textContent=paid;$("pendingCount").textContent=pending;$("paymentTotal").textContent=paid+pending;
- $("orderCount").textContent=data.filter(hasOrder).length;
- $("milkTotal").textContent=fmt(totalMilk)+" L";
- $("curdTotal").textContent=fmt(totalCurd)+" L";
-}
-
-function editItem(flat){
- const x=data.find(y=>y.flat===flat); if(!x)return;
- $("addPanel").hidden=false;$("newBlock").value=x.block;$("newFlat").value=x.flat;
- $("newType").value=x.type||"Blue";$("newMilk").value=x.milk;$("newExtraType").value=x.extraType||"";$("newExtraMilk").value=x.extraMilk||0;$("newCurdType").value=x.curdType||"Regular";$("newCurd").value=x.curd;$("newExtraCurdType").value=x.extraCurdType||"";$("newExtraCurd").value=x.extraCurd||0;$("newPayment").value=x.payment||"Pending";$("newNote").value=x.note||"";
- $("addForm").dataset.edit=flat;window.scrollTo({top:$("addPanel").offsetTop,behavior:"smooth"});
-}
-$("showAdd").onclick=()=>{$("addPanel").hidden=false;$("addForm").reset();$("newMilk").value=0;$("newExtraMilk").value=0;$("newExtraType").value="";$("newCurdType").value="Regular";$("newCurd").value=0;$("newExtraCurdType").value="";$("newExtraCurd").value=0;$("newPayment").value="Pending";delete $("addForm").dataset.edit;};
-$("closeAdd").onclick=()=>{$("addPanel").hidden=true;};
-$("addForm").addEventListener("submit",e=>{
- e.preventDefault();
- const block=+$("newBlock").value,flat=$("newFlat").value.trim(),edit=$("addForm").dataset.edit;
- if(!/^\d{4}$/.test(flat)){alert("Enter a 4-digit flat number.");return;}
- let x=data.find(y=>y.flat===flat);
- if(edit && edit!==flat){const old=data.find(y=>y.flat===edit);if(old)data=data.filter(y=>y!==old);x=null;}
- if(!x){x={id:Date.now(),block,flat,done:false};data.push(x);}
- Object.assign(x,normalizeRecord({...x,block,flat,type:$("newType").value,milk:+$("newMilk").value,extraType:$("newExtraType").value,extraMilk:+$("newExtraMilk").value,curdType:$("newCurdType").value,curd:+$("newCurd").value,extraCurdType:$("newExtraCurdType").value,extraCurd:+$("newExtraCurd").value,payment:$("newPayment").value,note:$("newNote").value.trim(),updatedAt:Date.now()}));
- save();$("addPanel").hidden=true;delete $("addForm").dataset.edit;render();
-});
-["blockFilter","orderedOnly","search"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
-$("resetStatus").onclick=()=>{if(confirm("Reset all delivery checkmarks to Pending?")){const now=Date.now();data.forEach(x=>{x.done=false;x.updatedAt=now;});save();render();}};
-$("exportCsv").onclick=()=>{
- const rows=[["Block","Flat No","Milk Type","Milk Litre","Additional Milk Type","Additional Milk Litre","Curd Type","Curd Litre","Additional Curd Type","Additional Curd Litre","Note","Delivered","Payment Status"],...data.slice().sort((a,b)=>a.block-b.block||a.flat.localeCompare(b.flat)).map(x=>[x.block,x.flat,x.type,x.milk,x.extraType||"",x.extraMilk||0,x.curdType||"Regular",x.curd,x.extraCurdType||"",x.extraCurd||0,x.note,x.done?"Yes":"No",x.payment||"Pending"])];
- const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
- const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Sobha_Forest_View_Delivery_List.csv";a.click();URL.revokeObjectURL(url);
-};
-$("backupJson").onclick=()=>{
- const payload={app:"Sobha Forest View Milk Delivery",version:2,exportedAt:new Date().toISOString(),customers:data};
- const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Sobha_Forest_View_Backup_"+new Date().toISOString().slice(0,10)+".json";a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-$("restoreJson").onclick=()=>$("backupFile").click();
-$("backupFile").onchange=async e=>{
- const file=e.target.files&&e.target.files[0]; if(!file)return;
- try {
-  const parsed=JSON.parse(await file.text()), restored=Array.isArray(parsed)?parsed:parsed.customers;
-  if(!Array.isArray(restored)||!restored.every(x=>x&&/^\d{4}$/.test(String(x.flat))&&Number.isFinite(Number(x.block)))) throw new Error("Invalid backup");
-  if(!confirm("Restore "+restored.length+" customer records? This replaces the current list.")){e.target.value="";return;}
-  const now=Date.now();
-  data=restored.map((x,i)=>normalizeRecord({...x,id:x.id||now+i,updatedAt:now},i));
-  save();render();alert("Backup restored successfully.");
- } catch(err) { alert("Could not restore this backup. Please select a valid JSON backup file."); }
- e.target.value="";
-};
-if(!storageAvailable) $("saveWarning").hidden=false;
-render();
-
-const loginPanel = $("loginPanel");
-const appMain = $("appMain");
-const headerAuthBar = $("headerAuthBar");
-const loginButton = $("loginButton");
-const logoutButton = $("logoutButton");
-const loginMessage = $("loginMessage");
-const loginEmail = $("loginEmail");
-const loginPassword = $("loginPassword");
-
-function showLoginMessage(message, color) {
-  loginMessage.textContent = message;
-  loginMessage.style.color = color || "#b42318";
-}
-
-async function performAdminLogin() {
-  const email = loginEmail.value.trim();
-  const password = loginPassword.value;
-  if (!email || !password) {
-    showLoginMessage("Please enter your admin email and password.");
-    return;
-  }
-  loginButton.disabled = true;
-  loginButton.textContent = "Signing in...";
-  showLoginMessage("Connecting to Firebase...", "#526173");
-  try {
-    await auth.signInWithEmailAndPassword(email, password);
-    showLoginMessage("Login successful.", "#16834a");
-  } catch (error) {
-    console.error("Admin login failed:", error);
-    const messages = {
-      "auth/invalid-email": "Please enter a valid email address.",
-      "auth/user-not-found": "This admin email is not registered in Firebase Authentication.",
-      "auth/wrong-password": "Incorrect password. Please try again.",
-      "auth/invalid-credential": "Email or password is incorrect.",
-      "auth/too-many-requests": "Too many attempts. Please wait and try again.",
-      "auth/network-request-failed": "Network error. Check your internet connection."
-    };
-    showLoginMessage(messages[error.code] || ("Login failed: " + (error.message || error.code)));
-  } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "Login";
-  }
-}
-
-loginButton.addEventListener("click", performAdminLogin);
-logoutButton.addEventListener("click", () => auth.signOut());
-[loginEmail, loginPassword].forEach(input => input.addEventListener("keydown", event => {
-  if (event.key === "Enter") performAdminLogin();
-}));
-
-auth.onAuthStateChanged(user => {
-  const loggedIn = !!user;
-  loginPanel.hidden = loggedIn;
-  appMain.hidden = !loggedIn;
-  headerAuthBar.hidden = !loggedIn;
-
-  if (rtdbRef && rtdbListener) {
-    rtdbRef.off("value", rtdbListener);
-    rtdbListener = null;
-  }
-
-  if (!loggedIn) {
-    $("syncStatus").textContent = "Signed out";
-    return;
-  }
-
-  showLoginMessage("");
-  $("syncStatus").textContent = "Syncing…";
-  rtdbRef = db.ref(RTDB_PATH);
-
-  rtdbListener = rtdbRef.on("value", snap => {
-    const val = snap.val();
-    if (val) {
-      const cloudMerged = mergeWithSeed(val);
-      const cloudMax = Math.max(0, ...cloudMerged.map(x => x.updatedAt || 0));
-      if (cloudMax >= lastUpdatedAt || !localStorage.getItem(STORAGE_KEY)) {
-        data = cloudMerged;
-        lastUpdatedAt = cloudMax;
-        saveLocal();
-        render();
-      }
-      $("syncStatus").textContent = "RTDB Synced";
-    } else {
-      rtdbRef.set(data)
-        .then(() => { $("syncStatus").textContent = "RTDB Synced"; })
-        .catch(() => { $("syncStatus").textContent = "Local only"; });
-    }
-  }, err => {
-    console.error("RTDB listener error:", err);
-    $("syncStatus").textContent = "Local only";
-    $("saveWarning").hidden = false;
-  });
-});
-</script>
-</body>
-</html>
+  <div id="adminView">
