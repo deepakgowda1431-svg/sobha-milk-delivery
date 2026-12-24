@@ -3,133 +3,121 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sobha Forest View - Login</title>
+  <title>Sobha Forest View - Milk Delivery</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f3f5f9; color: #111827; }
     .topbar {
-      background: #1e3a5f; color: #fff; padding: 12px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #1e3a5f; color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
     }
-    .topbar-title { font-weight: 600; font-size: 15px; }
-    .wrap { max-width: 420px; margin: 40px auto; padding: 0 16px; }
-    .card {
-      background: #fff; border-radius: 12px; padding: 24px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-    }
-    h1 { margin: 0 0 16px; font-size: 20px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .topbar h1 { margin: 0; font-size: 16px; }
+    .tabs { display: flex; gap: 8px; padding: 12px 16px 0; }
     .tab {
-      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
-      padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer;
+      flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #fff; font-weight: 600; cursor: pointer;
     }
     .tab.active { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
-    label { display: block; font-size: 13px; margin-bottom: 6px; color: #334155; }
-    input {
-      width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1;
-      border-radius: 8px; margin-bottom: 14px; font-size: 14px;
+    .wrap { padding: 16px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: #fff; border-radius: 12px; padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); margin-bottom: 14px;
     }
-    button.submit {
-      width: 100%; padding: 12px; border: 0; border-radius: 8px;
-      background: #2563eb; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer;
+    label { display: block; font-size: 13px; margin: 8px 0 4px; color: #334155; }
+    input, select {
+      width: 100%; padding: 10px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 14px;
     }
-    button.submit:disabled { opacity: 0.65; cursor: not-allowed; }
-    .error {
-      margin-top: 12px; padding: 10px 12px; border-radius: 8px;
-      background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
-      font-size: 13px; display: none; word-break: break-word;
+    .btn {
+      margin-top: 12px; width: 100%; padding: 11px; border: 0;
+      border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; font-size: 15px;
     }
-    .hint { margin-top: 14px; font-size: 12px; color: #64748b; line-height: 1.45; }
+    .item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #e2e8f0; gap: 10px;
+    }
+    .item:last-child { border-bottom: 0; }
+    .done { text-decoration: line-through; color: #64748b; }
+    .del-btn { background: #fee2e2; color: #b91c1c; border: 0; padding: 6px 10px; border-radius: 6px; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-title">Sobha Forest View — Delivery Portal</div>
-    <div id="roleBadge" style="font-size:12px;opacity:0.9;">Admin Mode</div>
+    <h1>Sobha Forest View — Direct Portal</h1>
+    <span id="modeLabel" style="font-size:12px;">Admin View</span>
   </header>
 
+  <div class="tabs">
+    <button class="tab active" id="btnAdmin">Admin</button>
+    <button class="tab" id="btnDelivery">Delivery Boy</button>
+  </div>
+
   <main class="wrap">
+    <section class="card" id="adminPanel">
+      <h2 style="margin:0 0 8px;font-size:16px;">Add Delivery Entry</h2>
+      <label>Block & Flat</label>
+      <input id="flat" placeholder="e.g. Block A - 101" />
+      <label>Packet / Item</label>
+      <input id="item" placeholder="e.g. 2 Blue Milk, 1 Curd" />
+      <button class="btn" id="addBtn">Add to Delivery List</button>
+    </section>
+
     <section class="card">
-      <h1>Login</h1>
-
-      <div class="tabs">
-        <button type="button" class="tab active" id="tabAdmin">Admin Login</button>
-        <button type="button" class="tab" id="tabDelivery">Delivery Boy Login</button>
-      </div>
-
-      <form id="loginForm">
-        <label for="email">Email address</label>
-        <input id="email" type="email" autocomplete="username" required />
-
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" required />
-
-        <button type="submit" class="submit" id="submitBtn">Login as Admin</button>
-        <div class="error" id="errorBox"></div>
-      </form>
-
-      <p class="hint">
-        Uses Firebase Authentication. Delivery Boy view is for list, packet checks, and delivery checkboxes.
-      </p>
+      <h2 style="margin:0 0 8px;font-size:16px;">Today's Delivery List</h2>
+      <div id="list"></div>
     </section>
   </main>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
-    // Replace with your Firebase Web App config from Firebase Console
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      appId: "YOUR_APP_ID"
-    };
+    const key = "sfv_direct_deliveries";
+    let isAdmin = true;
+    let data = JSON.parse(localStorage.getItem(key) || "[]");
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
+    const btnAdmin = document.getElementById("btnAdmin");
+    const btnDelivery = document.getElementById("btnDelivery");
+    const adminPanel = document.getElementById("adminPanel");
+    const modeLabel = document.getElementById("modeLabel");
+    const listEl = document.getElementById("list");
 
-    let mode = "admin";
-    const tabAdmin = document.getElementById("tabAdmin");
-    const tabDelivery = document.getElementById("tabDelivery");
-    const roleBadge = document.getElementById("roleBadge");
-    const submitBtn = document.getElementById("submitBtn");
-    const errorBox = document.getElementById("errorBox");
-    const loginForm = document.getElementById("loginForm");
+    function save() { localStorage.setItem(key, JSON.stringify(data)); render(); }
 
-    function setMode(nextMode) {
-      mode = nextMode;
-      const isAdmin = mode === "admin";
-      tabAdmin.classList.toggle("active", isAdmin);
-      tabDelivery.classList.toggle("active", !isAdmin);
-      roleBadge.textContent = isAdmin ? "Admin Mode" : "Delivery Boy Mode";
-      submitBtn.textContent = isAdmin ? "Login as Admin" : "Login as Delivery Boy";
-      errorBox.style.display = "none";
+    function render() {
+      adminPanel.style.display = isAdmin ? "block" : "none";
+      modeLabel.textContent = isAdmin ? "Admin View" : "Delivery Boy View";
+      btnAdmin.classList.toggle("active", isAdmin);
+      btnDelivery.classList.toggle("active", !isAdmin);
+
+      if (!data.length) {
+        listEl.innerHTML = "<p style='color:#64748b;font-size:14px;'>No deliveries added yet.</p>";
+        return;
+      }
+      listEl.innerHTML = data.map((d, i) => `
+        <div class="item">
+          <label style="display:flex;align-items:center;gap:10px;margin:0;flex:1;">
+            <input type="checkbox" ${d.done ? "checked" : ""} onchange="toggle(${i})" style="width:auto;" />
+            <span class="${d.done ? "done" : ""}"><strong>${d.flat}</strong> — ${d.item}</span>
+          </label>
+          ${isAdmin ? `<button class="del-btn" onclick="removeItem(${i})">Delete</button>` : ""}
+        </div>
+      `).join("");
     }
 
-    tabAdmin.addEventListener("click", () => setMode("admin"));
-    tabDelivery.addEventListener("click", () => setMode("delivery"));
+    window.toggle = (i) => { data[i].done = !data[i].done; save(); };
+    window.removeItem = (i) => { data.splice(i, 1); save(); };
 
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      errorBox.style.display = "none";
-      submitBtn.disabled = true;
+    document.getElementById("addBtn").onclick = () => {
+      const flat = document.getElementById("flat").value.trim();
+      const item = document.getElementById("item").value.trim();
+      if (!flat || !item) return;
+      data.push({ flat, item, done: false });
+      document.getElementById("flat").value = "";
+      document.getElementById("item").value = "";
+      save();
+    };
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      try {
-        const cred = await auth.signInWithEmailAndPassword(email, password);
-        localStorage.setItem("delivery_role", mode);
-        localStorage.setItem("delivery_uid", cred.user.uid);
-        // Replace with your post-login dashboard URL or show your dashboard section
-        window.location.href = mode === "admin" ? "./admin.html" : "./delivery.html";
-      } catch (err) {
-        errorBox.textContent = `${err.code || "auth/error"}: ${err.message}`;
-        errorBox.style.display = "block";
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
+    btnAdmin.onclick = () => { isAdmin = true; render(); };
+    btnDelivery.onclick = () => { isAdmin = false; render(); };
+    render();
   </script>
 </body>
 </html>
