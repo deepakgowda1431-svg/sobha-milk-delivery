@@ -4,60 +4,404 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sobha Forest View – Milk Delivery</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
 <style>
-:root{--navy:#17324d;--blue:#2563eb;--bg:#f3f6fa;--line:#dce4ee;--green:#16834a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#17212b}
-header{background:var(--navy);color:white;padding:18px 16px}
-header h1{font-size:21px;margin:0 0 5px}
-header p{margin:0;color:#dce8f4;font-size:13px}
-main{max-width:1100px;margin:0 auto;padding:14px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
-.type-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.type-stat{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfdff}
-.type-stat small{display:block;color:#64748b;font-size:11px}
-.type-stat strong{display:block;font-size:18px;margin-top:4px}
-.payment-summary{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
-.payment-summary span{background:#f1f5f9;border-radius:8px;padding:8px 10px}
-select.payment{padding:6px;border-radius:7px;border:1px solid #cbd5e1}
-@media(max-width:600px){.type-stats{grid-template-columns:repeat(2,1fr)}}
-.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat small{display:block;color:#64748b;font-size:12px}
-.stat strong{display:block;font-size:21px;margin-top:5px}
-.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{font-size:12px;color:#526173;display:block;margin-bottom:5px}
-input,select,button{font:inherit}
-input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;min-width:0}
-.toggle{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
-.toggle input{width:18px;height:18px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
-button.secondary{background:#e8eef5;color:#203247}
-button.green{background:var(--green)}
-button.danger{background:#b42318}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px}
-.section-title h2{font-size:17px;margin:0}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:690px}
-th,td{padding:10px 8px;border-bottom:1px solid #e7edf3;text-align:left;font-size:13px;vertical-align:middle}
-th{background:#f7f9fc;color:#526173;font-size:12px;position:sticky;top:0}
-.flat{font-weight:700;color:#17324d}
-.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;background:#eef3f8}
-.status{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.status input{width:18px;height:18px}
-.note{color:#a15c00;font-size:11px;margin-top:3px}
-.empty{text-align:center;padding:28px;color:#64748b}
-form.add-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-form.add-grid .wide{grid-column:1/-1}
-small.hint{color:#64748b}
-footer{font-size:12px;color:#64748b;text-align:center;padding:12px}
-@media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:9px}.stat strong{font-size:18px}.controls{grid-template-columns:1fr}form.add-grid{grid-template-columns:1fr 1fr}form.add-grid .wide{grid-column:1/-1}}
+:root {
+  --navy:#17324d;
+  --blue:#2563eb;
+  --bg:#f3f6fa;
+  --line:#dce4ee;
+  --green:#16834a;
+  --red:#dc2626;
+  --orange:#ea580c;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#1f2937;
+}
+header {
+  background:var(--navy);
+  color:white;
+  padding:16px;
+  text-align:center;
+}
+header h2 { margin:0 0 5px; }
+header small { opacity:.85; }
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:14px;
+}
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:14px;
+  box-shadow:0 2px 7px #00000008;
+}
+h3 { margin:0 0 12px; color:var(--navy); }
+input,select,textarea,button {
+  font:inherit;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  width:100%;
+  background:white;
+}
+textarea { min-height:65px; resize:vertical; }
+button {
+  background:var(--navy);
+  color:white;
+  border:0;
+  cursor:pointer;
+  font-weight:600;
+}
+button:disabled { opacity:.5; cursor:not-allowed; }
+.btn-blue { background:var(--blue); }
+.btn-green { background:var(--green); }
+.btn-red { background:var(--red); }
+.btn-orange { background:var(--orange); }
+.btn-light { background:#e8eef6; color:var(--navy); }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:10px;
+}
+.row {
+  display:flex;
+  gap:9px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.row > * { flex:1; min-width:110px; }
+.small { font-size:12px; color:#64748b; }
+.stat {
+  background:#eef4fb;
+  padding:12px;
+  border-radius:9px;
+  text-align:center;
+}
+.stat strong {
+  display:block;
+  font-size:20px;
+  color:var(--navy);
+  margin-top:5px;
+}
+.hidden { display:none !important; }
+#loginPanel {
+  max-width:420px;
+  margin:35px auto;
+}
+#loginMessage { margin-top:10px; color:var(--red); }
+.product-choice {
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px;
+  text-align:center;
+  background:#fafcff;
+}
+.packet {
+  width:52px;
+  height:65px;
+  margin:0 auto 7px;
+  border-radius:7px 7px 10px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-weight:bold;
+  font-size:12px;
+  border:2px solid #ffffffaa;
+  box-shadow:0 2px 5px #0002;
+}
+.packet.blue { background:linear-gradient(145deg,#38bdf8,#1d4ed8); }
+.packet.green { background:linear-gradient(145deg,#4ade80,#15803d); }
+.packet.red { background:linear-gradient(145deg,#fb7185,#b91c1c); }
+.packet.curd { background:linear-gradient(145deg,#f8fafc,#cbd5e1); color:#334155; }
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:850px;
+  font-size:13px;
+}
+th,td {
+  border-bottom:1px solid var(--line);
+  padding:9px 7px;
+  text-align:left;
+  vertical-align:middle;
+}
+th { background:#edf2f8; color:var(--navy); }
+.table-wrap { overflow-x:auto; }
+.tag {
+  display:inline-block;
+  padding:4px 7px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:bold;
+}
+.paid { background:#dcfce7; color:#166534; }
+.pending { background:#fee2e2; color:#991b1b; }
+.delivered { background:#dbeafe; color:#1e40af; }
+.actions { display:flex; gap:5px; flex-wrap:wrap; }
+.actions button { width:auto; padding:7px 9px; font-size:12px; }
+hr { border:0; border-top:1px solid var(--line); margin:14px 0; }
+@media print {
+  header,#loginPanel,.no-print,button { display:none !important; }
+  body { background:white; }
+  .container { max-width:none; padding:0; }
+  .panel { box-shadow:none; border:0; padding:5px; }
+  table { min-width:0; font-size:10px; }
+  th,td { padding:5px 3px; }
+}
 </style>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+</head>
+
+<body>
+<header>
+  <h2>Sobha Forest View</h2>
+  <small>Milk Delivery Management</small>
+</header>
+
+<section id="loginPanel" class="panel">
+  <h3>Admin Login</h3>
+  <label class="small">Email address</label>
+  <input id="loginEmail" type="email" placeholder="Enter Firebase login email">
+  <br><br>
+  <label class="small">Password</label>
+  <input id="loginPassword" type="password" placeholder="Enter password">
+  <br><br>
+  <button id="loginButton">Login</button>
+  <p id="loginMessage"></p>
+</section>
+
+<main id="appMain" class="container hidden">
+
+  <section class="panel no-print">
+    <div class="row">
+      <div>
+        <strong>Admin Dashboard</strong>
+        <div class="small" id="loginUser"></div>
+      </div>
+      <button id="logoutButton" class="btn-red">Logout</button>
+    </div>
+    <p class="small" id="syncStatus">Connecting...</p>
+  </section>
+
+  <section class="grid panel">
+    <div class="stat">Total Ordered Customers<strong id="totalCustomers">0</strong></div>
+    <div class="stat">Milk per Day<strong id="totalMilk">0 L</strong></div>
+    <div class="stat">Curd per Day<strong id="totalCurd">0 L</strong></div>
+    <div class="stat">Pending Amount<strong id="pendingAmount">₹0</strong></div>
+  </section>
+
+  <section class="panel no-print">
+    <h3>Block Selection and Filters</h3>
+    <div class="grid">
+      <div>
+        <label class="small">Select Block</label>
+        <select id="blockFilter">
+          <option value="all">All Blocks</option>
+          <option value="1">Block 1</option>
+          <option value="2">Block 2</option>
+          <option value="3">Block 3</option>
+          <option value="4">Block 4</option>
+          <option value="5">Block 5</option>
+          <option value="6">Block 6</option>
+          <option value="7">Block 7</option>
+          <option value="8">Block 8</option>
+        </select>
+      </div>
+      <div>
+        <label class="small">Search Flat Number</label>
+        <input id="searchFlat" placeholder="Example: 8024">
+      </div>
+      <div>
+        <label class="small">Customer View</label>
+        <select id="customerFilter">
+          <option value="ordered">Ordered customers</option>
+          <option value="all">All saved customers</option>
+          <option value="pending">Pending payments</option>
+          <option value="paid">Paid customers</option>
+        </select>
+      </div>
+    </div>
+    <br>
+    <div class="row">
+      <button id="refreshButton" class="btn-blue">Refresh</button>
+      <button id="printButton" class="btn-light">Print / Save PDF</button>
+      <button id="csvButton" class="btn-light">Export CSV</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Selected Block Summary</h3>
+    <div class="grid">
+      <div class="stat">Blue Milk<strong id="blueTotal">0 L</strong></div>
+      <div class="stat">Green Milk<strong id="greenTotal">0 L</strong></div>
+      <div class="stat">Red Milk<strong id="redTotal">0 L</strong></div>
+      <div class="stat">Regular Curd<strong id="curdBlockTotal">0 L</strong></div>
+    </div>
+  </section>
+    <section class="panel no-print">
+    <h3>Add / Update Customer Order</h3>
+
+    <div class="grid">
+      <div>
+        <label class="small">Block</label>
+        <select id="formBlock">
+          <option value="1">Block 1</option>
+          <option value="2">Block 2</option>
+          <option value="3">Block 3</option>
+          <option value="4">Block 4</option>
+          <option value="5">Block 5</option>
+          <option value="6">Block 6</option>
+          <option value="7">Block 7</option>
+          <option value="8">Block 8</option>
+        </select>
+      </div>
+      <div>
+        <label class="small">Flat Number</label>
+        <input id="formFlat" placeholder="Example: 8024">
+      </div>
+      <div>
+        <label class="small">Phone Number</label>
+        <input id="formPhone" type="tel" placeholder="Customer mobile number">
+      </div>
+    </div>
+
+    <hr>
+    <strong>Milk Selection</strong>
+    <div class="grid">
+      <div class="product-choice">
+        <div class="packet blue">BLUE</div>
+        <strong>Blue Milk</strong>
+        <div class="small">₹54 / litre</div>
+        <input id="blueQty" type="number" min="0" step="0.5" value="0">
+      </div>
+      <div class="product-choice">
+        <div class="packet green">GREEN</div>
+        <strong>Green Milk</strong>
+        <div class="small">₹58 / litre</div>
+        <input id="greenQty" type="number" min="0" step="0.5" value="0">
+      </div>
+      <div class="product-choice">
+        <div class="packet red">RED</div>
+        <strong>Red Milk</strong>
+        <div class="small">₹64 / litre</div>
+        <input id="redQty" type="number" min="0" step="0.5" value="0">
+      </div>
+      <div class="product-choice">
+        <div class="packet curd">CURD</div>
+        <strong>Regular Curd</strong>
+        <div class="small">₹66 / litre</div>
+        <input id="curdQty" type="number" min="0" step="0.5" value="0">
+      </div>
+    </div>
+
+    <hr>
+    <h3>Billing Details</h3>
+    <div class="grid">
+      <div>
+        <label class="small">Billing Days</label>
+        <input id="billDays" type="number" min="1" value="30">
+      </div>
+      <div>
+        <label class="small">Service Charge (₹)</label>
+        <input id="serviceCharge" type="number" min="0" value="150">
+      </div>
+      <div>
+        <label class="small">Payment Status</label>
+        <select id="formPayment">
+          <option value="Pending">Pending</option>
+          <option value="Paid">Paid</option>
+        </select>
+      </div>
+    </div>
+    <p><strong>Estimated Monthly Total: <span id="estimatedBill">₹150.00</span></strong></p>
+
+    <label class="small">Remarks / Notes</label>
+    <textarea id="formNote" placeholder="Enter remarks, delivery instructions or coupon details"></textarea>
+
+    <br><br>
+    <label class="small">Payment Screenshot (optional)</label>
+    <input id="paymentScreenshot" type="file" accept="image/*">
+
+    <br><br>
+    <div class="row">
+      <button id="saveOrderButton" class="btn-green">Save Customer Order</button>
+      <button id="clearFormButton" class="btn-light" type="button">Clear Form</button>
+    </div>
+    <p class="small">To stop a customer's delivery, edit all quantities to zero and save.</p>
+  </section>
+
+  <section class="panel no-print">
+    <h3>Delivery Boys</h3>
+    <div class="grid">
+      <div>
+        <label class="small">Delivery Boy Name</label>
+        <input id="boyName" placeholder="Name">
+      </div>
+      <div>
+        <label class="small">Phone Number</label>
+        <input id="boyPhone" placeholder="Mobile number">
+      </div>
+      <div>
+        <label class="small">Assigned Block(s)</label>
+        <input id="boyBlocks" placeholder="Example: 1, 2, 3">
+      </div>
+    </div>
+    <br>
+    <label class="small">Photo</label>
+    <input id="boyPhoto" type="file" accept="image/*">
+    <br><br>
+    <button id="addBoyButton" class="btn-blue">Add Delivery Boy</button>
+    <div id="deliveryBoyList"></div>
+  </section>
+
+  <section class="panel">
+    <h3>Customer Delivery List</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Block</th>
+            <th>Flat</th>
+            <th>Phone</th>
+            <th>Milk / Day</th>
+            <th>Curd / Day</th>
+            <th>Monthly Bill</th>
+            <th>Payment</th>
+            <th>Delivery</th>
+            <th>Remarks</th>
+            <th class="no-print">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel no-print">
+    <h3>Backup and Restore</h3>
+    <div class="row">
+      <button id="backupButton" class="btn-blue">Download JSON Backup</button>
+      <input id="restoreFile" type="file" accept=".json,application/json">
+      <button id="restoreButton" class="btn-orange">Restore Backup</button>
+    </div>
+    <p class="small">Keep a backup before making major changes. Restoring replaces the current delivery list.</p>
+  </section>
+
+</main>
 <script>
+/* KEEPING YOUR EXISTING FIREBASE PROJECT */
 const firebaseConfig = {
   apiKey: "AIzaSyBO654Gg0dQXBXBrs8GPf1dcb7Z0TCFmP0",
   authDomain: "sobha-forest-view-delivery.firebaseapp.com",
@@ -69,242 +413,586 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-
 const auth = firebase.auth();
 const db = firebase.database();
 
-</script>
-</head>
-<body>
-<header>
-  <h1>Sobha Forest View</h1>
-  <p>Milk &amp; Curd Delivery App · Block-wise daily delivery</p>
-</header>
-<section id="loginPanel" class="panel" style="max-width:420px;margin:25px auto">
-  <h2>Admin Login</h2>
-  <label>Email address</label>
-  <input id="loginEmail" type="text" placeholder="Admin email">
-  <label>Password</label>
-  <input id="loginPassword" type="password" placeholder="Admin password">
-  <button id="loginButton" type="button" style="margin-top:12px">Login</button>
-  <p id="loginMessage"></p>
-</section>
-
-<main id="appMain" hidden>
-  <div class="stats">
-    <div class="stat"><small>Customer orders</small><strong id="orderCount">43</strong></div>
-    <div class="stat"><small>Milk / day</small><strong id="milkTotal">—</strong></div>
-    <div class="stat"><small>Curd / day</small><strong id="curdTotal">—</strong></div>
-  </div>
-
-  <section class="panel">
-    <div class="section-title"><h2>Milk type totals · per day</h2></div>
-    <div class="type-stats">
-      <div class="type-stat"><small>Blue</small><strong id="blueTotal">0 L</strong></div>
-      <div class="type-stat"><small>Green</small><strong id="greenTotal">0 L</strong></div>
-      <div class="type-stat"><small>Red</small><strong id="redTotal">0 L</strong></div>
-      <div class="type-stat"><small>Black</small><strong id="blackTotal">0 L</strong></div>
-    </div>
-  </section>
-  <section class="panel">
-    <div class="section-title"><h2>Payment summary</h2></div>
-    <div class="payment-summary"><span>Paid: <strong id="paidCount">0</strong></span><span>Pending: <strong id="pendingCount">0</strong></span><span>Total orders: <strong id="paymentTotal">0</strong></span></div>
-  </section>
-
-  <section class="panel">
-    <div class="controls">
-      <div><label for="blockFilter">Select block</label>
-        <select id="blockFilter"><option value="all">All Blocks</option>
-          <option value="1">Block 1</option><option value="2">Block 2</option>
-          <option value="3">Block 3</option><option value="4">Block 4</option>
-          <option value="5">Block 5</option><option value="6">Block 6</option>
-          <option value="7">Block 7</option><option value="8">Block 8</option>
-        </select>
-      </div>
-      <div><label for="search">Search flat number</label><input id="search" type="text" placeholder="e.g. 8024"></div>
-    </div>
-    <label class="toggle"><input id="orderedOnly" type="checkbox" checked> Show only ordered flats</label>
-    <div class="actions">
-      <button class="green" id="showAdd">+ Add new entry</button>
-      <button class="secondary" id="resetStatus">Reset delivery status</button>
-      <button class="secondary" id="exportCsv">Download Excel/CSV</button>
-      <button class="secondary" id="backupJson">Backup all data</button>
-      <button class="secondary" id="restoreJson">Restore backup</button>
-      <input id="backupFile" type="file" accept=".json,application/json" hidden>
-    </div>
-    <small class="hint">Untick “Show only ordered flats” to display every flat in the selected block.</small>
-  </section>
-
-  <section class="panel" id="addPanel" hidden>
-    <div class="section-title"><h2>Add / update customer order</h2><button class="secondary" id="closeAdd" type="button">Close</button></div>
-    <form id="addForm" class="add-grid">
-      <div><label>Block</label><select id="newBlock" required>
-        <option value="1">Block 1</option><option value="2">Block 2</option><option value="3">Block 3</option><option value="4">Block 4</option><option value="5">Block 5</option><option value="6">Block 6</option><option value="7">Block 7</option><option value="8">Block 8</option>
-      </select></div>
-      <div><label>Flat number</label><input id="newFlat" type="text" required placeholder="e.g. 8024"></div>
-      <div><label>Milk type</label><select id="newType"><option value="Blue">Blue</option><option value="Green">Green</option><option value="Red">Red</option><option value="Black">Black</option></select></div>
-      <div><label>Milk quantity (L)</label><input id="newMilk" type="number" min="0" step="0.5" value="0"></div>
-      <div><label>Additional milk type</label><select id="newExtraType"><option value="">None</option><option value="Blue">Blue</option><option value="Green">Green</option><option value="Red">Red</option><option value="Black">Black</option></select></div>
-      <div><label>Additional milk quantity (L)</label><input id="newExtraMilk" type="number" min="0" step="0.5" value="0"></div>
-      <div><label>Curd type</label><select id="newCurdType"><option value="Regular">Regular</option><option value="Set">Set</option><option value="Cup">Cup</option><option value="Other">Other</option></select></div>
-      <div><label>Curd quantity (L)</label><input id="newCurd" type="number" min="0" step="0.5" value="0"></div>
-      <div><label>Additional curd type</label><select id="newExtraCurdType"><option value="">None</option><option value="Regular">Regular</option><option value="Set">Set</option><option value="Cup">Cup</option><option value="Other">Other</option></select></div>
-      <div><label>Additional curd quantity (L)</label><input id="newExtraCurd" type="number" min="0" step="0.5" value="0"></div>
-      <div><label>Payment status</label><select id="newPayment"><option value="Pending">Pending</option><option value="Paid">Paid</option></select></div>
-      <div><label>Note (optional)</label><input id="newNote" type="text" placeholder="Coupon not given, etc."></div>
-      <div class="wide"><button type="submit">Save entry</button></div>
-    </form>
-  </section>
-
-  <section class="panel" id="saveWarning" hidden style="border-color:#d97706;background:#fffbeb;color:#92400e">
-    <strong>Browser storage is unavailable.</strong> Changes may not survive closing this page. Download a JSON backup regularly.
-  </section>
-  <section class="panel">
-    <div class="section-title"><h2 id="listHeading">All Blocks – Ordered flats</h2><span class="pill" id="visibleCount">43 shown</span></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Block</th><th>Flat No.</th><th>Milk order</th><th>Curd</th><th>Note</th><th>Delivered</th><th>Payment</th><th>Action</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-    <div id="empty" class="empty" hidden>No flats match this selection.</div>
-  </section>
-  <footer>Data is saved in this browser on this device. Use Backup all data regularly; restore the JSON backup if you change browser or device.</footer>
-</main>
-<script>
-const orders = [
-[1,"1071","Red",0.5,0.5,""],
-[2,"2062","Blue",1,0,""],
-[3,"3066","Blue",1,0,""],[3,"3096","Green",1.5,0,""],[3,"3103","Blue",1.5,0,""],
-[4,"4065","Blue",1,0,""],[4,"4096","Blue",1,0,""],[4,"4113","Red",2.5,0,""],[4,"4136","Blue",1,0,""],[4,"4155","",0,0,"Collect coupons back"],
-[5,"5062","Red",1.5,0,""],[5,"5153","Red",2,0,""],[5,"5171","Blue",1,0.5,""],
-[6,"6064","Blue",1,0,""],[6,"6065","Blue",1,0,""],[6,"6066","Blue",1,0,""],[6,"6152","",0,0,"Collect coupons"],[6,"6195","Blue",1,0,""],[6,"6223","Blue",0.5,0.5,""],[6,"6226","Blue",1.5,0,""],[6,"6251","Blue",0.5,0.5,""],[6,"6252","Blue",0.5,0.5,""],
-[7,"7103","Blue",2,0,""],[7,"7126","Blue",1,0,""],[7,"7134","Blue",1,0.5,"", "Green",0.5],[7,"7151","Blue",1,0,"", "Green",0.5],[7,"7164","Green",1,0,""],[7,"7165","Red",2,0,""],[7,"7223","Blue",1,0,""],[7,"7232","Blue",1,0.5,""],[7,"7251","Red",1,0.5,""],[7,"7252","Red",1,0.5,""],
-[8,"8014","Red",1,0,""],[8,"8024","Blue",0.5,0,""],[8,"8031","Blue",0.5,0,""],[8,"8041","Blue",1.5,0.5,""],[8,"8053","Green",1,0.5,""],[8,"8065","Red",0.5,0,""],[8,"8075","Blue",1,0.5,""],[8,"8092","Blue",2,0,"Coupons not given"],[8,"8112","Green",1,0.5,""],[8,"8122","Blue",0.5,0,""],[8,"8145","Blue",3,0,""]
-].map((x,i)=>({id:i+1,block:x[0],flat:x[1],type:x[2],milk:x[3],curd:x[4],note:x[5],extraType:x[6]||"",extraMilk:x[7]||0,done:false,payment:"Pending"}));
-
-const STORAGE_KEY = "sfv_delivery_data_v2";
-let storageAvailable = true;
-let data = orders;
-try {
- const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem("sfv_delivery_data");
- const saved = JSON.parse(raw || "null");
- if (Array.isArray(saved)) {
-   const map = new Map(saved.map(x=>[String(x.flat),x]));
-   data = orders.map(o => ({...o, ...(map.get(String(o.flat))||{}), id:o.id, block:o.block, flat:o.flat}));
-   saved.filter(x=>x && x.flat && !orders.some(o=>String(o.flat)===String(x.flat))).forEach(x=>data.push(x));
- }
-} catch(e) { storageAvailable = false; }
+let orders = [];
+let deliveryBoys = [];
+let editingId = null;
+let screenshotData = "";
 
 const $ = id => document.getElementById(id);
-const allFlats = [];
-for(let b=1;b<=5;b++) for(let floor=0;floor<=20;floor++) for(let h=1;h<=6;h++) allFlats.push({block:b,flat:String(b*1000+floor*10+h)});
-for(let b=6;b<=7;b++) for(let floor=0;floor<=26;floor++) for(let h=1;h<=6;h++) allFlats.push({block:b,flat:String(b*1000+floor*10+h)});
-for(let floor=1;floor<=17;floor++) for(let h=1;h<=6;h++) allFlats.push({block:8,flat:String(8000+floor*10+h)});
-function save(){
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    storageAvailable = true;
-    $("saveWarning").hidden = true;
-  } catch(e) {
-    storageAvailable = false;
-    $("saveWarning").hidden = false;
+const money = n => "₹" + Number(n || 0).toFixed(2);
+const number = id => Math.max(0, Number($(id).value) || 0);
+
+function showMessage(message, isError=false) {
+  $("loginMessage").textContent = message;
+  $("loginMessage").style.color = isError ? "#dc2626" : "#16834a";
+}
+
+function setSync(message) {
+  $("syncStatus").textContent = message;
+}
+
+/* Convert old records to the updated format without dropping legacy data */
+function normaliseOrder(o, index) {
+  if (Array.isArray(o)) {
+    const type = o[2] || "";
+    const milk = Number(o[3] || 0);
+    const extraType = o[6] || "";
+    const extraMilk = Number(o[7] || 0);
+    const result = {
+      id: index + 1,
+      block: Number(o[0]) || 1,
+      flat: String(o[1] || ""),
+      phone: "",
+      blue: 0, green: 0, red: 0, curd: Number(o[4] || 0),
+      note: o[5] || "",
+      payment: "Pending",
+      done: false,
+      days: 30,
+      service: 150,
+      screenshot: ""
+    };
+    addOldMilk(result, type, milk);
+    addOldMilk(result, extraType, extraMilk);
+    return result;
   }
 
-  if (auth.currentUser) {
-    db.ref("deliveryData").set(data)
-      .catch(error => {
-        console.error("Firebase save error:", error);
-        $("saveWarning").hidden = false;
-      });
+  o = o || {};
+  const result = {
+    ...o,
+    id: o.id || index + 1,
+    block: Number(o.block) || 1,
+    flat: String(o.flat || ""),
+    phone: o.phone || "",
+    blue: Number(o.blue || 0),
+    green: Number(o.green || 0),
+    red: Number(o.red || 0),
+    curd: Number(o.curd || 0),
+    note: o.note || "",
+    payment: o.payment || "Pending",
+    done: !!o.done,
+    days: Number(o.days || 30),
+    service: Number(o.service ?? 150),
+    screenshot: o.screenshot || ""
+  };
+
+  /* Preserve milk quantities from the earlier app */
+  if (!result.blue && !result.green && !result.red &&
+      Number(o.milk || 0) > 0) {
+    addOldMilk(result, o.type, Number(o.milk));
+  }
+  if (o.extraType && Number(o.extraMilk || 0) > 0) {
+    addOldMilk(result, o.extraType, Number(o.extraMilk));
+  }
+  return result;
+}
+
+function addOldMilk(record, type, qty) {
+  const t = String(type || "").toLowerCase();
+  if (t.includes("blue")) record.blue += qty;
+  else if (t.includes("green")) record.green += qty;
+  else if (t.includes("red")) record.red += qty;
+  else if (t && qty) {
+    record.legacyType = type;
+    record.legacyMilk = Number(record.legacyMilk || 0) + qty;
   }
 }
-function fmt(n){return Number.isInteger(n)?String(n):n.toFixed(1);}
-function render(){
- const block=$("blockFilter").value, only=$("orderedOnly").checked, q=$("search").value.trim();
- let list;
- if(only) list=data.filter(x=>(block==="all"||x.block===+block)&&(!q||x.flat.includes(q)));
- else {
-   const base=allFlats.filter(x=>(block==="all"||x.block===+block)&&(!q||x.flat.includes(q)));
-   list=base.map(f=>data.find(x=>x.flat===f.flat)||{...f,type:"",milk:0,curd:0,note:"",done:false,unregistered:true});
-   // Include manually-added entries not in the generated building numbering, if any.
-   data.filter(x=>x.flat && !allFlats.some(f=>f.flat===x.flat) && (block==="all"||x.block===+block) && (!q||x.flat.includes(q))).forEach(x=>list.push(x));
- }
- list.sort((a,b)=>a.block-b.block||Number(a.flat)-Number(b.flat));
- $("rows").innerHTML="";
- for(const x of list){
-   const tr=document.createElement("tr");
-   const order=x.milk>0?`${fmt(x.milk)} L ${x.type}`:"—";
-   const extra=x.extraMilk>0?`<br>+ ${fmt(x.extraMilk)} L ${x.extraType}`:"";
-   const curdParts=[]; if(x.curd>0)curdParts.push(`${fmt(x.curd)} L ${x.curdType||"Regular"}`); if((x.extraCurd||0)>0)curdParts.push(`${fmt(x.extraCurd)} L ${x.extraCurdType||"Regular"}`); const curd=curdParts.length?curdParts.join(" + "):"—";
-   tr.innerHTML=`<td>Block ${x.block}</td><td class="flat">${x.flat}</td><td>${order}${extra}</td><td>${curd}</td><td>${x.note?`<span class="note">${x.note}</span>`:"—"}</td><td><label class="status"><input type="checkbox" ${x.done?"checked":""} ${x.unregistered?"disabled":""}> ${x.done?"Done":"Pending"}</label></td><td>${x.unregistered?"—":`<select class="payment"><option value="Pending" ${(x.payment||"Pending")==="Pending"?"selected":""}>Pending</option><option value="Paid" ${x.payment==="Paid"?"selected":""}>Paid</option></select>`}</td><td>${x.unregistered?"—":`<button class="secondary edit" type="button">Edit</button>`}</td>`;
-   const cb=tr.querySelector('input[type=checkbox]');
-   if(cb&&!x.unregistered) cb.addEventListener("change",()=>{const item=data.find(y=>y.flat===x.flat);item.done=cb.checked;save();render();});
-   const pay=tr.querySelector(".payment");
-   if(pay) pay.addEventListener("change",()=>{const item=data.find(y=>y.flat===x.flat);item.payment=pay.value;save();render();});
-   const edit=tr.querySelector(".edit");
-   if(edit) edit.addEventListener("click",()=>editItem(x.flat));
-   $("rows").appendChild(tr);
- }
- $("empty").hidden=list.length!==0;
- $("visibleCount").textContent=`${list.length} shown`;
- $("listHeading").textContent=`${block==="all"?"All Blocks":"Block "+block} – ${only?"Ordered flats":"All flats"}`;
- const totalMilk=data.reduce((s,x)=>s+x.milk+(x.extraMilk||0),0), totalCurd=data.reduce((s,x)=>s+x.curd+(x.extraCurd||0),0);
- const milkBy={Blue:0,Green:0,Red:0,Black:0};
- data.forEach(x=>{if(x.type&&milkBy[x.type]!==undefined)milkBy[x.type]+=x.milk;if(x.extraType&&milkBy[x.extraType]!==undefined)milkBy[x.extraType]+=(x.extraMilk||0);});
- Object.keys(milkBy).forEach(t=>$(t.toLowerCase()+"Total").textContent=fmt(milkBy[t])+" L");
- const paid=data.filter(x=>x.payment==="Paid").length, pending=data.filter(x=>x.payment!=="Paid"&&(x.milk>0||x.curd>0)).length;
- $("paidCount").textContent=paid;$("pendingCount").textContent=pending;$("paymentTotal").textContent=paid+pending;
- $("orderCount").textContent=data.filter(x=>x.milk>0||x.curd>0).length;
- $("milkTotal").textContent=fmt(totalMilk)+" L";
- $("curdTotal").textContent=fmt(totalCurd)+" L";
+
+function milkTotal(o) {
+  return Number(o.blue || 0) + Number(o.green || 0) +
+         Number(o.red || 0) + Number(o.legacyMilk || 0);
 }
-function editItem(flat){
- const x=data.find(y=>y.flat===flat); if(!x)return;
- $("addPanel").hidden=false;$("newBlock").value=x.block;$("newFlat").value=x.flat;
- $("newType").value=x.type||"Blue";$("newMilk").value=x.milk;$("newExtraType").value=x.extraType||"";$("newExtraMilk").value=x.extraMilk||0;$("newCurdType").value=x.curdType||"Regular";$("newCurd").value=x.curd;$("newExtraCurdType").value=x.extraCurdType||"";$("newExtraCurd").value=x.extraCurd||0;$("newPayment").value=x.payment||"Pending";$("newNote").value=x.note||"";
- $("addForm").dataset.edit=flat;window.scrollTo({top:$("addPanel").offsetTop,behavior:"smooth"});
+
+function monthlyBill(o) {
+  const days = Number(o.days || 30);
+  const milkCost =
+    Number(o.blue || 0) * 54 * days +
+    Number(o.green || 0) * 58 * days +
+    Number(o.red || 0) * 64 * days +
+    Number(o.legacyMilk || 0) * 0 * days;
+  const curdCost = Number(o.curd || 0) * 66 * days;
+  return milkCost + curdCost + Number(o.service ?? 150);
 }
-$("showAdd").onclick=()=>{$("addPanel").hidden=false;$("addForm").reset();$("newMilk").value=0;$("newExtraMilk").value=0;$("newExtraType").value="";$("newCurdType").value="Regular";$("newCurd").value=0;$("newExtraCurdType").value="";$("newExtraCurd").value=0;$("newPayment").value="Pending";delete $("addForm").dataset.edit;};
-$("closeAdd").onclick=()=>{$("addPanel").hidden=true;};
-$("addForm").addEventListener("submit",e=>{
- e.preventDefault();
- const block=+$("newBlock").value,flat=$("newFlat").value.trim(),edit=$("addForm").dataset.edit;
- if(!/^\d{4}$/.test(flat)){alert("Enter a 4-digit flat number.");return;}
- let x=data.find(y=>y.flat===flat);
- if(edit && edit!==flat){const old=data.find(y=>y.flat===edit);if(old)data=data.filter(y=>y!==old);x=null;}
- if(!x){x={id:Date.now(),block,flat,done:false};data.push(x);}
- Object.assign(x,{block,flat,type:$("newType").value,milk:+$("newMilk").value,extraType:$("newExtraType").value,extraMilk:+$("newExtraMilk").value,curdType:$("newCurdType").value,curd:+$("newCurd").value,extraCurdType:$("newExtraCurdType").value,extraCurd:+$("newExtraCurd").value,payment:$("newPayment").value,note:$("newNote").value.trim()});
- save();$("addPanel").hidden=true;delete $("addForm").dataset.edit;render();
+
+function estimateBill() {
+  const days = number("billDays") || 30;
+  const total =
+    number("blueQty") * 54 * days +
+    number("greenQty") * 58 * days +
+    number("redQty") * 64 * days +
+    number("curdQty") * 66 * days +
+    number("serviceCharge");
+  $("estimatedBill").textContent = money(total);
+}
+
+["blueQty","greenQty","redQty","curdQty","billDays","serviceCharge"]
+.forEach(id => $(id).addEventListener("input", estimateBill));
+
+/* Login */
+$("loginButton").addEventListener("click", async () => {
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  if (!email || !password) {
+    showMessage("Enter your email and password.", true);
+    return;
+  }
+  $("loginButton").disabled = true;
+  showMessage("Logging in...");
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+  } catch (error) {
+    showMessage(error.message, true);
+    $("loginButton").disabled = false;
+  }
 });
-["blockFilter","orderedOnly","search"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
-$("resetStatus").onclick=()=>{if(confirm("Reset all delivery checkmarks to Pending?")){data.forEach(x=>x.done=false);save();render();}};
-$("exportCsv").onclick=()=>{
- const rows=[["Block","Flat No","Milk Type","Milk Litre","Additional Milk Type","Additional Milk Litre","Curd Type","Curd Litre","Additional Curd Type","Additional Curd Litre","Note","Delivered","Payment Status"],...data.slice().sort((a,b)=>a.block-b.block||a.flat.localeCompare(b.flat)).map(x=>[x.block,x.flat,x.type,x.milk,x.extraType||"",x.extraMilk||0,x.curdType||"Regular",x.curd,x.extraCurdType||"",x.extraCurd||0,x.note,x.done?"Yes":"No",x.payment||"Pending"])];
- const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
- const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Sobha_Forest_View_Delivery_List.csv";a.click();URL.revokeObjectURL(url);
-};
-$("backupJson").onclick=()=>{
- const payload={app:"Sobha Forest View Milk Delivery",version:2,exportedAt:new Date().toISOString(),customers:data};
- const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Sobha_Forest_View_Backup_"+new Date().toISOString().slice(0,10)+".json";a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-$("restoreJson").onclick=()=>$("backupFile").click();
-$("backupFile").onchange=async e=>{
- const file=e.target.files&&e.target.files[0]; if(!file)return;
- try {
-  const parsed=JSON.parse(await file.text()), restored=Array.isArray(parsed)?parsed:parsed.customers;
-  if(!Array.isArray(restored)||!restored.every(x=>x&&/^\d{4}$/.test(String(x.flat))&&Number.isFinite(Number(x.block)))) throw new Error("Invalid backup");
-  if(!confirm("Restore "+restored.length+" customer records? This replaces the current list.")){e.target.value="";return;}
-  data=restored.map((x,i)=>({...x,id:x.id||Date.now()+i,flat:String(x.flat),block:Number(x.block),milk:Number(x.milk)||0,curd:Number(x.curd)||0,curdType:x.curdType||"Regular",extraCurd:Number(x.extraCurd)||0,extraCurdType:x.extraCurdType||"",extraMilk:Number(x.extraMilk)||0,done:!!x.done,payment:x.payment||"Pending"}));
-  save();render();alert("Backup restored successfully.");
- } catch(err) { alert("Could not restore this backup. Please select a valid JSON backup file."); }
- e.target.value="";
-};
-if(!storageAvailable) $("saveWarning").hidden=false;
-render();
+
+$("logoutButton").addEventListener("click", () => auth.signOut());
+
+auth.onAuthStateChanged(async user => {
+  $("loginButton").disabled = false;
+  if (!user) {
+    $("loginPanel").classList.remove("hidden");
+    $("appMain").classList.add("hidden");
+    $("loginUser").textContent = "";
+    setSync("Logged out");
+    return;
+  }
+
+  $("loginPanel").classList.add("hidden");
+  $("appMain").classList.remove("hidden");
+  $("loginUser").textContent = user.email || "Signed in";
+  setSync("Loading your saved customer data...");
+
+  try {
+    const snapshot = await db.ref("deliveryData").once("value");
+    const remote = snapshot.val();
+
+    if (remote && Object.keys(remote).length) {
+      const list = Array.isArray(remote) ? remote : Object.values(remote);
+      orders = list.map(normaliseOrder);
+      setSync("Connected to Firebase. Customer data loaded.");
+    } else {
+      const local = localStorage.getItem("sfv_delivery_data_v2") ||
+                    localStorage.getItem("sfv_delivery_data");
+      if (local) {
+        try {
+          const parsed = JSON.parse(local);
+          if (Array.isArray(parsed) && parsed.length) {
+            orders = parsed.map(normaliseOrder);
+            await db.ref("deliveryData").set(orders);
+            setSync("Previous browser data copied to Firebase.");
+          } else {
+            orders = [];
+            setSync("Firebase is connected. No customer records found yet.");
+          }
+        } catch (e) {
+          orders = [];
+          setSync("Firebase is connected. No customer records found yet.");
+        }
+      } else {
+        orders = [];
+        setSync("Firebase is connected. No customer records found yet.");
+      }
+    }
+
+    const boysSnapshot = await db.ref("deliveryBoys").once("value");
+    const boys = boysSnapshot.val();
+    deliveryBoys = boys ? (Array.isArray(boys) ? boys : Object.values(boys)) : [];
+    localStorage.setItem("sfv_delivery_data_v2", JSON.stringify(orders));
+    render();
+    renderBoys();
+  } catch (error) {
+    setSync("Firebase error: " + error.message);
+  }
+});
+
+/* Save data to the same Firebase path used by your earlier app */
+async function saveData() {
+  localStorage.setItem("sfv_delivery_data_v2", JSON.stringify(orders));
+  if (!auth.currentUser) {
+    setSync("Not signed in. Changes saved only in this browser.");
+    return;
+  }
+  try {
+    setSync("Saving to Firebase...");
+    await db.ref("deliveryData").set(orders);
+    setSync("Saved successfully to Firebase.");
+  } catch (error) {
+    setSync("Firebase save failed: " + error.message);
+    alert("Firebase save failed. Please check your internet connection.");
+  }
+}
+
+async function saveBoys() {
+  if (auth.currentUser) {
+    await db.ref("deliveryBoys").set(deliveryBoys);
+  }
+}
+
+/* Add / update order */
+$("saveOrderButton").addEventListener("click", async () => {
+  const block = Number($("formBlock").value);
+  const flat = $("formFlat").value.trim();
+  if (!flat) {
+    alert("Please enter the flat number.");
+    return;
+  }
+
+  const blue = number("blueQty");
+  const green = number("greenQty");
+  const red = number("redQty");
+  const curd = number("curdQty");
+
+  if (blue + green + red + curd === 0) {
+    if (!confirm("All quantities are zero. This customer will be removed from the ordered customers list. Continue?")) return;
+  }
+
+  const existing = editingId ?
+    orders.find(o => String(o.id) === String(editingId)) : null;
+
+  const record = {
+    id: editingId || Date.now(),
+    block,
+    flat,
+    phone: $("formPhone").value.trim(),
+    blue, green, red, curd,
+    days: number("billDays") || 30,
+    service: number("serviceCharge"),
+    payment: $("formPayment").value,
+    note: $("formNote").value.trim(),
+    done: existing ? !!existing.done : false,
+    screenshot: screenshotData || (existing ? existing.screenshot || "" : "")
+  };
+
+  if (editingId) {
+    const index = orders.findIndex(o => String(o.id) === String(editingId));
+    if (index >= 0) orders[index] = record;
+  } else {
+    orders.push(record);
+  }
+
+  editingId = null;
+  screenshotData = "";
+  clearForm();
+  await saveData();
+  render();
+});
+
+$("paymentScreenshot").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) {
+    screenshotData = "";
+    return;
+  }
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    event.target.value = "";
+    return;
+  }
+  try {
+    screenshotData = await compressImage(file);
+    alert("Payment screenshot attached.");
+  } catch (e) {
+    alert("Could not read this image.");
+  }
+});
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 700 / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.65));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function clearForm() {
+  editingId = null;
+  screenshotData = "";
+  $("formFlat").value = "";
+  $("formPhone").value = "";
+  $("blueQty").value = 0;
+  $("greenQty").value = 0;
+  $("redQty").value = 0;
+  $("curdQty").value = 0;
+  $("billDays").value = 30;
+  $("serviceCharge").value = 150;
+  $("formPayment").value = "Pending";
+  $("formNote").value = "";
+  $("paymentScreenshot").value = "";
+  $("saveOrderButton").textContent = "Save Customer Order";
+  estimateBill();
+}
+$("clearFormButton").addEventListener("click", clearForm);
+
+/* Edit existing customer */
+function editOrder(id) {
+  const o = orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  editingId = o.id;
+  screenshotData = "";
+  $("formBlock").value = o.block;
+  $("formFlat").value = o.flat;
+  $("formPhone").value = o.phone || "";
+  $("blueQty").value = o.blue || 0;
+  $("greenQty").value = o.green || 0;
+  $("redQty").value = o.red || 0;
+  $("curdQty").value = o.curd || 0;
+  $("billDays").value = o.days || 30;
+  $("serviceCharge").value = o.service ?? 150;
+  $("formPayment").value = o.payment || "Pending";
+  $("formNote").value = o.note || "";
+  $("saveOrderButton").textContent = "Update Customer Order";
+  estimateBill();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* Render dashboard and table */
+function render() {
+  const block = $("blockFilter").value;
+  const search = $("searchFlat").value.trim().toLowerCase();
+  const filter = $("customerFilter").value;
+
+  const blockOrders = orders.filter(o =>
+    block === "all" || String(o.block) === block
+  );
+
+  const active = blockOrders.filter(o => milkTotal(o) + Number(o.curd || 0) > 0);
+  const filtered = active.filter(o => {
+    if (search && !o.flat.toLowerCase().includes(search)) return false;
+    if (filter === "pending" && o.payment !== "Pending") return false;
+    if (filter === "paid" && o.payment !== "Paid") return false;
+    return true;
+  });
+
+  $("totalCustomers").textContent = active.length;
+  $("totalMilk").textContent =
+    active.reduce((s,o)=>s+milkTotal(o),0).toFixed(1) + " L";
+  $("totalCurd").textContent =
+    active.reduce((s,o)=>s+Number(o.curd||0),0).toFixed(1) + " L";
+
+  $("pendingAmount").textContent = money(
+    active.filter(o=>o.payment!=="Paid").reduce((s,o)=>s+monthlyBill(o),0)
+  );
+
+  $("blueTotal").textContent =
+    blockOrders.reduce((s,o)=>s+Number(o.blue||0),0).toFixed(1)+" L";
+  $("greenTotal").textContent =
+    blockOrders.reduce((s,o)=>s+Number(o.green||0),0).toFixed(1)+" L";
+  $("redTotal").textContent =
+    blockOrders.reduce((s,o)=>s+Number(o.red||0),0).toFixed(1)+" L";
+  $("curdBlockTotal").textContent =
+    blockOrders.reduce((s,o)=>s+Number(o.curd||0),0).toFixed(1)+" L";
+
+  $("ordersTable").innerHTML = filtered.map(o => {
+    const milkParts = [];
+    if (o.blue) milkParts.push("Blue "+o.blue+"L");
+    if (o.green) milkParts.push("Green "+o.green+"L");
+    if (o.red) milkParts.push("Red "+o.red+"L");
+    if (o.legacyMilk) milkParts.push((o.legacyType||"Other")+" "+o.legacyMilk+"L");
+
+    const phone = o.phone ?
+      `<a href="tel:${escapeAttr(o.phone)}">${escapeHTML(o.phone)}</a>` : "—";
+    const screenshot = o.screenshot ?
+      `<br><a href="${o.screenshot}" target="_blank">View screenshot</a>` : "";
+
+    return `<tr>
+      <td>${o.block}</td>
+      <td><strong>${escapeHTML(o.flat)}</strong></td>
+      <td>${phone}</td>
+      <td>${milkParts.join("<br>") || "—"}</td>
+      <td>${Number(o.curd||0)} L</td>
+      <td><strong>${money(monthlyBill(o))}</strong></td>
+      <td><span class="tag ${o.payment==="Paid"?"paid":"pending"}">${escapeHTML(o.payment)}</span>${screenshot}</td>
+      <td><span class="tag ${o.done?"delivered":"pending"}">${o.done?"Delivered":"Not delivered"}</span></td>
+      <td>${escapeHTML(o.note||"")}</td>
+      <td class="no-print"><div class="actions">
+        <button class="btn-blue" onclick="editOrder('${o.id}')">Edit</button>
+        <button class="btn-green" onclick="togglePayment('${o.id}')">${o.payment==="Paid"?"Mark Pending":"Mark Paid"}</button>
+        <button class="btn-light" onclick="toggleDelivery('${o.id}')">${o.done?"Undo":"Delivered"}</button>
+        <button class="btn-orange" onclick="remind('${o.id}')">WhatsApp</button>
+        <button class="btn-red" onclick="deleteOrder('${o.id}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join("");
+
+  if (!filtered.length) {
+    $("ordersTable").innerHTML =
+      '<tr><td colspan="10">No ordered customers found for this selection.</td></tr>';
+  }
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function escapeAttr(value) {
+  return String(value ?? "").replace(/[^0-9+]/g, "");
+}
+
+async function togglePayment(id) {
+  const o = orders.find(x=>String(x.id)===String(id));
+  if (!o) return;
+  o.payment = o.payment === "Paid" ? "Pending" : "Paid";
+  await saveData();
+  render();
+}
+async function toggleDelivery(id) {
+  const o = orders.find(x=>String(x.id)===String(id));
+  if (!o) return;
+  o.done = !o.done;
+  await saveData();
+  render();
+}
+async function deleteOrder(id) {
+  if (!confirm("Delete this customer order? This cannot be undone unless you have a backup.")) return;
+  orders = orders.filter(x=>String(x.id)!==String(id));
+  await saveData();
+  render();
+}
+function remind(id) {
+  const o = orders.find(x=>String(x.id)===String(id));
+  if (!o || !o.phone) {
+    alert("Please add the customer's phone number first.");
+    return;
+  }
+  const phone = o.phone.replace(/\D/g,"");
+  const text = `Hello, milk delivery payment reminder for Flat ${o.flat}. Your monthly bill is ${money(monthlyBill(o))}. Please make the payment. Thank you.`;
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank");
+}
+
+/* Delivery boys */
+$("addBoyButton").addEventListener("click", async () => {
+  const name = $("boyName").value.trim();
+  if (!name) {
+    alert("Enter delivery boy name.");
+    return;
+  }
+  let photo = "";
+  const file = $("boyPhoto").files[0];
+  if (file) {
+    try { photo = await compressImage(file); }
+    catch(e) { alert("Could not read photo."); return; }
+  }
+  deliveryBoys.push({
+    id:Date.now(),
+    name,
+    phone:$("boyPhone").value.trim(),
+    blocks:$("boyBlocks").value.trim(),
+    photo
+  });
+  $("boyName").value = "";
+  $("boyPhone").value = "";
+  $("boyBlocks").value = "";
+  $("boyPhoto").value = "";
+  await saveBoys();
+  renderBoys();
+});
+
+function renderBoys() {
+  $("deliveryBoyList").innerHTML = deliveryBoys.map(b => `
+    <div class="panel">
+      <div class="row">
+        <div>${b.photo ? `<img src="${b.photo}" alt="Delivery boy" style="width:65px;height:65px;object-fit:cover;border-radius:50%">` : "👤"}</div>
+        <div><strong>${escapeHTML(b.name)}</strong>
+          <div class="small">${escapeHTML(b.phone||"")}</div>
+          <div class="small">Blocks: ${escapeHTML(b.blocks||"Not assigned")}</div>
+        </div>
+        <button class="btn-red" onclick="deleteBoy('${b.id}')">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+async function deleteBoy(id) {
+  if (!confirm("Remove this delivery boy?")) return;
+  deliveryBoys = deliveryBoys.filter(b=>String(b.id)!==String(id));
+  await saveBoys();
+  renderBoys();
+}
+
+/* Filters and print */
+["blockFilter","customerFilter"].forEach(id =>
+  $(id).addEventListener("change",render)
+);
+$("searchFlat").addEventListener("input",render);
+$("refreshButton").addEventListener("click",render);
+$("printButton").addEventListener("click",()=>window.print());
+
+$("csvButton").addEventListener("click",()=>{
+  const rows = [["Block","Flat","Phone","Blue L","Green L","Red L","Curd L","Monthly Bill","Payment","Delivered","Remarks"]];
+  orders.forEach(o=>{
+    if (milkTotal(o)+Number(o.curd||0)===0) return;
+    rows.push([o.block,o.flat,o.phone||"",o.blue||0,o.green||0,o.red||0,o.curd||0,monthlyBill(o),o.payment,o.done?"Yes":"No",o.note||""]);
+  });
+  const csv = rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  downloadFile(csv,"sobha_delivery.csv","text/csv");
+});
+
+/* JSON backup */
+$("backupButton").addEventListener("click",()=>{
+  downloadFile(JSON.stringify({
+    orders,
+    deliveryBoys,
+    backupDate:new Date().toISOString()
+  },null,2),"sobha_forest_view_backup.json","application/json");
+});
+
+function downloadFile(content,name,type) {
+  const blob = new Blob([content],{type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* Restore JSON backup */
+$("restoreButton").addEventListener("click",()=>{
+  const file = $("restoreFile").files[0];
+  if (!file) {
+    alert("Choose a JSON backup file first.");
+    return;
+  }
+  if (!confirm("Restore this backup? It will replace the current customer list and delivery boy list.")) return;
+
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const list = Array.isArray(data) ? data : data.orders;
+      if (!Array.isArray(list)) throw new Error("Invalid backup file");
+      orders = list.map(normaliseOrder);
+      if (Array.isArray(data.deliveryBoys)) deliveryBoys = data.deliveryBoys;
+      await saveData();
+      await saveBoys();
+      render();
+      renderBoys();
+      alert("Backup restored.");
+    } catch(e) {
+      alert("Restore failed: " + e.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+estimateBill();
 </script>
-</body></html>
+
+</body>
+</html>
