@@ -1,320 +1,998 @@
-<!DOCTYPE html>  <html lang="en">  
-<head>  
-<meta charset="UTF-8">  
-<meta name="viewport" content="width=device-width, initial-scale=1">  
-<title>Sobha Milk Delivery Manager</title>  
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>  
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>  
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>  
-<style>  
-*{box-sizing:border-box}  
-body{margin:0;background:#f3f6fa;font-family:Arial;color:#17212b}  
-header{background:#17324d;color:white;padding:18px}  
-main{max-width:1100px;margin:auto;padding:14px}  
-.panel,.stat{background:white;border:1px solid #dce4ee;border-radius:12px;padding:14px;margin-bottom:12px}  
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}  
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}  
-.stat small{display:block;color:#64748b}  
-.stat strong{display:block;font-size:20px;margin-top:5px}  
-label{display:block;font-size:13px;margin:9px 0 5px}  
-input,select,button{font:inherit}  
-input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px}  
-button{border:0;border-radius:8px;padding:10px 13px;background:#2563eb;color:white;font-weight:bold}  
-.green{background:#16834a}  
-.secondary{background:#e8eef5;color:#203247}  
-.danger{background:#b42318}  
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}  
-.table-wrap{overflow-x:auto}  
-table{width:100%;min-width:850px;border-collapse:collapse}  
-th,td{padding:9px;border-bottom:1px solid #e7edf3;text-align:left;font-size:13px}  
-th{background:#f7f9fc}  
-.product{text-align:center;border:1px solid #dce4ee;border-radius:9px;padding:8px}  
-.pic{font-size:28px}  
-.hidden{display:none!important}  
-@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}}  
-</style>  
-</head>  
-<body>  
-<header>  
-<h2>Sobha Milk Delivery Manager</h2>  
-<p>Forest View · Forest Edge · Orders · Payments · Purchases</p>  
-</header>  <section id="loginPanel" class="panel" style="max-width:420px;margin:25px auto">  
-<h3>Admin Login</h3>  
-<label>Email</label>  
-<input id="loginEmail" type="email">  
-<label>Password</label>  
-<input id="loginPassword" type="password">  
-<button id="loginButton">Login</button>  
-<p id="loginMessage"></p>  
-</section>  <main id="appMain" class="hidden">  
-<section class="panel">  
-<h3>Apartment</h3>  
-<select id="apartment">  
-<option value="forestView">Sobha Forest View</option>  
-<option value="forestEdge">Sobha Forest Edge</option>  
-</select>  
-<div class="grid">  
-<div><label>Block</label><select id="block"><option value="all">All Blocks</option></select></div>  
-<div><label>Search flat</label><input id="searchFlat" placeholder="Example 8024"></div>  
-<div><label>Filter</label>  
-<select id="filter">  
-<option value="all">All customers</option>  
-<option value="ordered">Ordered only</option>  
-<option value="pending">Payment pending</option>  
-</select></div>  
-</div>  
-</section>  <section class="stats">  
-<div class="stat"><small>Orders</small><strong id="totalOrders">0</strong></div>  
-<div class="stat"><small>Milk / day</small><strong id="totalMilk">0 L</strong></div>  
-<div class="stat"><small>Curd / day</small><strong id="totalCurd">0 L</strong></div>  
-<div class="stat"><small>Amount</small><strong id="totalAmount">₹0</strong></div>  
-<div class="stat"><small>Paid</small><strong id="paidAmount">₹0</strong></div>  
-<div class="stat"><small>Pending</small><strong id="pendingAmount">₹0</strong></div>  
-</section>  
-</main>  
-</body>  
-</html>  
-<section class="panel">  
-<h3>Add / Update Customer</h3>  
-<input type="hidden" id="editIndex">  <div class="grid">  
-<div><label>Block</label><select id="formBlock"></select></div>  
-<div><label>Flat number</label><input id="flat" placeholder="Example 8024"></div>  
-<div><label>Phone number</label><input id="phone" type="tel"></div>  
-</div>  <h3>Daily product quantities</h3>  
-<div class="grid">  
-<div class="product">  
-<div class="pic">🔵</div><b>Blue Milk</b><small>₹54/L</small>  
-<label>Quantity (L)</label><input id="blue" type="number" min="0" step="0.25" value="0">  
-</div>  
-<div class="product">  
-<div class="pic">🟠</div><b>Orange Milk</b><small>₹64/L*</small>  
-<label>Quantity (L)</label><input id="orange" type="number" min="0" step="0.25" value="0">  
-</div>  
-<div class="product">  
-<div class="pic">🟢</div><b>Green Milk</b><small>₹58/L</small>  
-<label>Quantity (L)</label><input id="green" type="number" min="0" step="0.25" value="0">  
-</div>  
-<div class="product">  
-<div class="pic">🥛</div><b>Regular Curd</b><small>₹66/L</small>  
-<label>Quantity (L)</label><input id="curd" type="number" min="0" step="0.25" value="0">  
-</div>  
-</div>  <div class="grid">  
-<div><label>Payment</label>  
-<select id="payment"><option>Pending</option><option>Paid</option></select></div>  
-<div><label>Monthly service charge (₹)</label><input id="service" type="number" value="150"></div>  
-<div><label>Remarks</label><input id="remarks" placeholder="Notes"></div>  
-</div>  <div class="actions">  
-<button id="saveOrder" class="green">Save Customer</button>  
-<button id="clearForm" class="secondary">Clear</button>  
-</div>  
-<p id="formMessage"></p>  
-<small>*Orange price is provisionally ₹64/L, subject to confirmation.</small>  
-</section>  <section class="panel">  
-<h3>Customer Orders</h3>  
-<div class="actions">  
-<button id="csvButton">Download CSV</button>  
-<button id="printButton" class="secondary">Print Delivery Report</button>  
-<button id="backupButton" class="secondary">Download Backup</button>  
-</div>  
-<div class="table-wrap">  
-<table>  
-<thead>  
-<tr>  
-<th>Block</th><th>Flat</th><th>Phone</th>  
-<th>Blue</th><th>Orange</th><th>Green</th><th>Curd</th>  
-<th>Amount</th><th>Payment</th><th>Remarks</th><th>Actions</th>  
-</tr>  
-</thead>  
-<tbody id="ordersBody"></tbody>  
-</table>  
-</div>  
-</section>  <section class="panel">  
-<h3>Vendor Purchase Entry</h3>  
-<div class="grid">  
-<div><label>Date</label><input type="date" id="purchaseDate"></div>  
-<div><label>Product</label>  
-<select id="purchaseProduct">  
-<option>Blue</option><option>Orange</option>  
-<option>Green</option><option>Curd</option>  
-</select></div>  
-<div><label>Quantity (L)</label><input id="purchaseQty" type="number" min="0" step="0.25"></div>  
-</div>  
-<button id="savePurchase" class="green">Save Purchase</button>  
-<div id="purchaseHistory"></div>  
-</section>  
-</main>  
-</body>  
-</html>  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobha Forest View – Milk Delivery</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<style>
+:root {
+  --navy:#17324d;
+  --blue:#2563eb;
+  --bg:#f3f6fa;
+  --line:#dce4ee;
+  --green:#16834a;
+  --red:#dc2626;
+  --orange:#ea580c;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#1f2937;
+}
+header {
+  background:var(--navy);
+  color:white;
+  padding:16px;
+  text-align:center;
+}
+header h2 { margin:0 0 5px; }
+header small { opacity:.85; }
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:14px;
+}
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:14px;
+  box-shadow:0 2px 7px #00000008;
+}
+h3 { margin:0 0 12px; color:var(--navy); }
+input,select,textarea,button {
+  font:inherit;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  width:100%;
+  background:white;
+}
+textarea { min-height:65px; resize:vertical; }
+button {
+  background:var(--navy);
+  color:white;
+  border:0;
+  cursor:pointer;
+  font-weight:600;
+}
+button:disabled { opacity:.5; cursor:not-allowed; }
+.btn-blue { background:var(--blue); }
+.btn-green { background:var(--green); }
+.btn-red { background:var(--red); }
+.btn-orange { background:var(--orange); }
+.btn-light { background:#e8eef6; color:var(--navy); }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:10px;
+}
+.row {
+  display:flex;
+  gap:9px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.row > * { flex:1; min-width:110px; }
+.small { font-size:12px; color:#64748b; }
+.stat {
+  background:#eef4fb;
+  padding:12px;
+  border-radius:9px;
+  text-align:center;
+}
+.stat strong {
+  display:block;
+  font-size:20px;
+  color:var(--navy);
+  margin-top:5px;
+}
+.hidden { display:none !important; }
+#loginPanel {
+  max-width:420px;
+  margin:35px auto;
+}
+#loginMessage { margin-top:10px; color:var(--red); }
+.product-choice {
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px;
+  text-align:center;
+  background:#fafcff;
+}
+.packet {
+  width:52px;
+  height:65px;
+  margin:0 auto 7px;
+  border-radius:7px 7px 10px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-weight:bold;
+  font-size:12px;
+  border:2px solid #ffffffaa;
+  box-shadow:0 2px 5px #0002;
+}
+.packet.blue { background:linear-gradient(145deg,#38bdf8,#1d4ed8); }
+.packet.green { background:linear-gradient(145deg,#4ade80,#15803d); }
+.packet.red { background:linear-gradient(145deg,#fb7185,#b91c1c); }
+.packet.curd { background:linear-gradient(145deg,#f8fafc,#cbd5e1); color:#334155; }
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:850px;
+  font-size:13px;
+}
+th,td {
+  border-bottom:1px solid var(--line);
+  padding:9px 7px;
+  text-align:left;
+  vertical-align:middle;
+}
+th { background:#edf2f8; color:var(--navy); }
+.table-wrap { overflow-x:auto; }
+.tag {
+  display:inline-block;
+  padding:4px 7px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:bold;
+}
+.paid { background:#dcfce7; color:#166534; }
+.pending { background:#fee2e2; color:#991b1b; }
+.delivered { background:#dbeafe; color:#1e40af; }
+.actions { display:flex; gap:5px; flex-wrap:wrap; }
+.actions button { width:auto; padding:7px 9px; font-size:12px; }
+hr { border:0; border-top:1px solid var(--line); margin:14px 0; }
+@media print {
+  header,#loginPanel,.no-print,button { display:none !important; }
+  body { background:white; }
+  .container { max-width:none; padding:0; }
+  .panel { box-shadow:none; border:0; padding:5px; }
+  table { min-width:0; font-size:10px; }
+  th,td { padding:5px 3px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <h2>Sobha Forest View</h2>
+  <small>Milk Delivery Management</small>
+</header>
+
+<section id="loginPanel" class="panel">
+  <h3>Admin Login</h3>
+  <label class="small">Email address</label>
+  <input id="loginEmail" type="email" placeholder="Enter Firebase login email">
+  <br><br>
+  <label class="small">Password</label>
+  <input id="loginPassword" type="password" placeholder="Enter password">
+  <br><br>
+  <button id="loginButton">Login</button>
+  <p id="loginMessage"></p>
+</section>
+
+<main id="appMain" class="container hidden">
+
+  <section class="panel no-print">
+    <div class="row">
+      <div>
+        <strong>Admin Dashboard</strong>
+        <div class="small" id="loginUser"></div>
+      </div>
+      <button id="logoutButton" class="btn-red">Logout</button>
+    </div>
+    <p class="small" id="syncStatus">Connecting...</p>
+  </section>
+
+  <section class="grid panel">
+    <div class="stat">Total Ordered Customers<strong id="totalCustomers">0</strong></div>
+    <div class="stat">Milk per Day<strong id="totalMilk">0 L</strong></div>
+    <div class="stat">Curd per Day<strong id="totalCurd">0 L</strong></div>
+    <div class="stat">Pending Amount<strong id="pendingAmount">₹0</strong></div>
+  </section>
+
+  <section class="panel no-print">
+    <h3>Block Selection and Filters</h3>
+    <div class="grid">
+      <div>
+        <label class="small">Select Block</label>
+        <select id="blockFilter">
+          <option value="all">All Blocks</option>
+          <option value="1">Block 1</option>
+          <option value="2">Block 2</option>
+          <option value="3">Block 3</option>
+          <option value="4">Block 4</option>
+          <option value="5">Block 5</option>
+          <option value="6">Block 6</option>
+          <option value="7">Block 7</option>
+          <option value="8">Block 8</option>
+        </select>
+      </div>
+      <div>
+        <label class="small">Search Flat Number</label>
+        <input id="searchFlat" placeholder="Example: 8024">
+      </div>
+      <div>
+        <label class="small">Customer View</label>
+        <select id="customerFilter">
+          <option value="ordered">Ordered customers</option>
+          <option value="all">All saved customers</option>
+          <option value="pending">Pending payments</option>
+          <option value="paid">Paid customers</option>
+        </select>
+      </div>
+    </div>
+    <br>
+    <div class="row">
+      <button id="refreshButton" class="btn-blue">Refresh</button>
+      <button id="printButton" class="btn-light">Print / Save PDF</button>
+      <button id="csvButton" class="btn-light">Export CSV</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Selected Block Summary</h3>
+    <div class="grid">
+      <div class="stat">Blue Milk<strong id="blueTotal">0 L</strong></div>
+      <div class="stat">Green Milk<strong id="greenTotal">0 L</strong></div>
+      <div class="stat">Red Milk<strong id="redTotal">0 L</strong></div>
+      <div class="stat">Regular Curd<strong id="curdBlockTotal">0 L</strong></div>
+    </div>
+  </section>
+    <section class="panel no-print">
+    <h3>Add / Update Customer Order</h3>
+
+    <div class="grid">
+      <div>
+        <label class="small">Block</label>
+        <select id="formBlock">
+          <option value="1">Block 1</option>
+          <option value="2">Block 2</option>
+          <option value="3">Block 3</option>
+          <option value="4">Block 4</option>
+          <option value="5">Block 5</option>
+          <option value="6">Block 6</option>
+          <option value="7">Block 7</option>
+          <option value="8">Block 8</option>
+        </select>
+      </div>
+      <div>
+        <label class="small">Flat Number</label>
+        <input id="formFlat" placeholder="Example: 8024">
+      </div>
+      <div>
+        <label class="small">Phone Number</label>
+        <input id="formPhone" type="tel" placeholder="Customer mobile number">
+      </div>
+    </div>
+
+    <hr>
+    <strong>Milk Selection</strong>
+    <div class="grid">
+      <div class="product-choice">
+        <div class="packet blue">BLUE</div>
+        <strong>Blue Milk</strong>
+        <div class="small">₹54 / litre</div>
+        <input id="blueQty" type="number" min="0" step="0.5" value="0">
+      </div>
+      <div class="product-choice">
+        <div class="packet green">GREEN</div>
+        <strong>Green Milk</strong>
+        <div class="small">₹58 / litre</div>
+        <input id="greenQty" type="number" min="0" step="0.5" value="0">
+      </div>
+      <div class="product-choice">
+        <div class="packet red">RED</div>
+        <strong>Red Milk</strong>
+        <div class="small">₹64 / litre</div>
+        <input id="redQty" type="number" min="0" step="0.5" value="0">
+      </div>
+      <div class="product-choice">
+        <div class="packet curd">CURD</div>
+        <strong>Regular Curd</strong>
+        <div class="small">₹66 / litre</div>
+        <input id="curdQty" type="number" min="0" step="0.5" value="0">
+      </div>
+    </div>
+
+    <hr>
+    <h3>Billing Details</h3>
+    <div class="grid">
+      <div>
+        <label class="small">Billing Days</label>
+        <input id="billDays" type="number" min="1" value="30">
+      </div>
+      <div>
+        <label class="small">Service Charge (₹)</label>
+        <input id="serviceCharge" type="number" min="0" value="150">
+      </div>
+      <div>
+        <label class="small">Payment Status</label>
+        <select id="formPayment">
+          <option value="Pending">Pending</option>
+          <option value="Paid">Paid</option>
+        </select>
+      </div>
+    </div>
+    <p><strong>Estimated Monthly Total: <span id="estimatedBill">₹150.00</span></strong></p>
+
+    <label class="small">Remarks / Notes</label>
+    <textarea id="formNote" placeholder="Enter remarks, delivery instructions or coupon details"></textarea>
+
+    <br><br>
+    <label class="small">Payment Screenshot (optional)</label>
+    <input id="paymentScreenshot" type="file" accept="image/*">
+
+    <br><br>
+    <div class="row">
+      <button id="saveOrderButton" class="btn-green">Save Customer Order</button>
+      <button id="clearFormButton" class="btn-light" type="button">Clear Form</button>
+    </div>
+    <p class="small">To stop a customer's delivery, edit all quantities to zero and save.</p>
+  </section>
+
+  <section class="panel no-print">
+    <h3>Delivery Boys</h3>
+    <div class="grid">
+      <div>
+        <label class="small">Delivery Boy Name</label>
+        <input id="boyName" placeholder="Name">
+      </div>
+      <div>
+        <label class="small">Phone Number</label>
+        <input id="boyPhone" placeholder="Mobile number">
+      </div>
+      <div>
+        <label class="small">Assigned Block(s)</label>
+        <input id="boyBlocks" placeholder="Example: 1, 2, 3">
+      </div>
+    </div>
+    <br>
+    <label class="small">Photo</label>
+    <input id="boyPhoto" type="file" accept="image/*">
+    <br><br>
+    <button id="addBoyButton" class="btn-blue">Add Delivery Boy</button>
+    <div id="deliveryBoyList"></div>
+  </section>
+
+  <section class="panel">
+    <h3>Customer Delivery List</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Block</th>
+            <th>Flat</th>
+            <th>Phone</th>
+            <th>Milk / Day</th>
+            <th>Curd / Day</th>
+            <th>Monthly Bill</th>
+            <th>Payment</th>
+            <th>Delivery</th>
+            <th>Remarks</th>
+            <th class="no-print">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel no-print">
+    <h3>Backup and Restore</h3>
+    <div class="row">
+      <button id="backupButton" class="btn-blue">Download JSON Backup</button>
+      <input id="restoreFile" type="file" accept=".json,application/json">
+      <button id="restoreButton" class="btn-orange">Restore Backup</button>
+    </div>
+    <p class="small">Keep a backup before making major changes. Restoring replaces the current delivery list.</p>
+  </section>
+
+</main>
 <script>
-/* FIREBASE CONNECTION */
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
-
-let customers = [];
-let purchases = [];
-let currentApartment = "forestView";
-let editingIndex = -1;
-
-const prices = {
-  blue: 54,
-  orange: 64,
-  green: 58,
-  curd: 66
-};
-
-const apartmentPaths = {
-  forestView: "deliveryData",
-  forestEdge: "forestEdge/deliveryData"
-};
-
-const $ = id => document.getElementById(id);
-const money = n => "₹" + Number(n || 0).toFixed(2);
-
-function getBlock(flat) {
-  return String(flat).trim().charAt(0);
-}
-
-function getAmount(c) {
-  return (Number(c.blue || 0) * prices.blue) +
-    (Number(c.orange || 0) * prices.orange) +
-    (Number(c.green || 0) * prices.green) +
-    (Number(c.curd || 0) * prices.curd) +
-    Number(c.service || 0);
-}
-
-function getMilk(c) {
-  return Number(c.blue || 0) +
-    Number(c.orange || 0) +
-    Number(c.green || 0);
-}
-
-function getCurd(c) {
-  return Number(c.curd || 0);
-}
-
-function showMessage(id, message) {
-  if ($(id)) $(id).textContent = message;
-}
-
-function getPath() {
-  return apartmentPaths[currentApartment];
-}
-
-/* LOAD CUSTOMER DATA */
-async function loadCustomers() {
-  const snapshot = await db.ref(getPath()).once("value");
-  const raw = snapshot.val();
-
-  if (Array.isArray(raw)) {
-    customers = raw.filter(Boolean);
-  } else if (raw && typeof raw === "object") {
-    customers = Object.values(raw);
-  } else {
-    customers = [];
-  }
-
-  render();
-}
-
-/* SAVE WITHOUT CHANGING THE OTHER APARTMENT */
-async function saveCustomers() {
-  await db.ref(getPath()).set(customers);
-  render();
-}
-
-/* BLOCK LIST */
-function buildBlocks() {
-  const count = currentApartment === "forestView" ? 8 : 3;
-
-  ["block", "formBlock"].forEach(id => {
-    const el = $(id);
-    if (!el) return;
-
-    el.innerHTML = id === "block"
-      ? '<option value="all">All Blocks</option>'
-      : "";
-
-    for (let i = 1; i <= count; i++) {
-      el.add(new Option("Block " + i, String(i)));
-    }
-  });
-}
-
-/* CLEAR FORM */
-function clearForm() {
-  editingIndex = -1;
-  ["flat","phone","remarks"].forEach(id => $(id).value = "");
-
-  ["blue","orange","green","curd"].forEach(id => {
-    $(id).value = 0;
-  });
-
-  $("payment").value = "Pending";
-  $("service").value = 150;
-  $("saveOrder").textContent = "Save Customer";
-}
-
-/* SAVE CUSTOMER */
-async function saveCustomer() {
-  const flat = $("flat").value.trim();
-
-  if (!flat) {
-    showMessage("formMessage", "Please enter flat number.");
-    return;
-  }
-
-  const block = $("formBlock").value;
-
-  if (getBlock(flat) !== block) {
-    showMessage("formMessage", "Please select the correct block.");
-    return;
-  }
-
-  const customer = {
-    block,
-    flat,
-    phone: $("phone").value.trim(),
-    blue: Number($("blue").value || 0),
-    orange: Number($("orange").value || 0),
-    green: Number($("green").value || 0),
-    curd: Number($("curd").value || 0),
-    payment: $("payment").value,
-    service: Number($("service").value || 0),
-    remarks: $("remarks").value.trim(),
-    updatedAt: new Date().toISOString()
-  };
-
-  const index = customers.findIndex((c, i) =>
-    c && String(c.flat) === flat && i !== editingIndex
-  );
-
-  if (index >= 0) {
-    showMessage("formMessage", "This flat already exists.");
-    return;
-  }
-
-  if (editingIndex >= 0) {
-    customers[editingIndex] = customer;
-  } else {
-    customers.push(customer);
-  }
-
-  try {
-    await saveCustomers();
-    clearForm();
-    showMessage("formMessage", "Customer saved successfully.");
-  } catch (e) {
-    showMessage("formMessage", "Save failed: " + e.message);
-  }
-}
-</script>const firebaseConfig = {
+/* KEEPING YOUR EXISTING FIREBASE PROJECT */
+const firebaseConfig = {
   apiKey: "AIzaSyBO654Gg0dQXBXBrs8GPf1dcb7Z0TCFmP0",
   authDomain: "sobha-forest-view-delivery.firebaseapp.com",
   databaseURL: "https://sobha-forest-view-delivery-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "sobha-forest-view-delivery",
   storageBucket: "sobha-forest-view-delivery.firebasestorage.app",
   messagingSenderId: "143906089269",
-  appId: "1:143906089269:web:9a858c9170e0cfcacac47c",
-  measurementId: "G-9EWQ6DN648"
+  appId: "1:143906089269:web:9a858c9170e0cfcacac47c"
 };
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+let orders = [];
+let deliveryBoys = [];
+let editingId = null;
+let screenshotData = "";
+
+const $ = id => document.getElementById(id);
+const money = n => "₹" + Number(n || 0).toFixed(2);
+const number = id => Math.max(0, Number($(id).value) || 0);
+
+function showMessage(message, isError=false) {
+  $("loginMessage").textContent = message;
+  $("loginMessage").style.color = isError ? "#dc2626" : "#16834a";
+}
+
+function setSync(message) {
+  $("syncStatus").textContent = message;
+}
+
+/* Convert old records to the updated format without dropping legacy data */
+function normaliseOrder(o, index) {
+  if (Array.isArray(o)) {
+    const type = o[2] || "";
+    const milk = Number(o[3] || 0);
+    const extraType = o[6] || "";
+    const extraMilk = Number(o[7] || 0);
+    const result = {
+      id: index + 1,
+      block: Number(o[0]) || 1,
+      flat: String(o[1] || ""),
+      phone: "",
+      blue: 0, green: 0, red: 0, curd: Number(o[4] || 0),
+      note: o[5] || "",
+      payment: "Pending",
+      done: false,
+      days: 30,
+      service: 150,
+      screenshot: ""
+    };
+    addOldMilk(result, type, milk);
+    addOldMilk(result, extraType, extraMilk);
+    return result;
+  }
+
+  o = o || {};
+  const result = {
+    ...o,
+    id: o.id || index + 1,
+    block: Number(o.block) || 1,
+    flat: String(o.flat || ""),
+    phone: o.phone || "",
+    blue: Number(o.blue || 0),
+    green: Number(o.green || 0),
+    red: Number(o.red || 0),
+    curd: Number(o.curd || 0),
+    note: o.note || "",
+    payment: o.payment || "Pending",
+    done: !!o.done,
+    days: Number(o.days || 30),
+    service: Number(o.service ?? 150),
+    screenshot: o.screenshot || ""
+  };
+
+  /* Preserve milk quantities from the earlier app */
+  if (!result.blue && !result.green && !result.red &&
+      Number(o.milk || 0) > 0) {
+    addOldMilk(result, o.type, Number(o.milk));
+  }
+  if (o.extraType && Number(o.extraMilk || 0) > 0) {
+    addOldMilk(result, o.extraType, Number(o.extraMilk));
+  }
+  return result;
+}
+
+function addOldMilk(record, type, qty) {
+  const t = String(type || "").toLowerCase();
+  if (t.includes("blue")) record.blue += qty;
+  else if (t.includes("green")) record.green += qty;
+  else if (t.includes("red")) record.red += qty;
+  else if (t && qty) {
+    record.legacyType = type;
+    record.legacyMilk = Number(record.legacyMilk || 0) + qty;
+  }
+}
+
+function milkTotal(o) {
+  return Number(o.blue || 0) + Number(o.green || 0) +
+         Number(o.red || 0) + Number(o.legacyMilk || 0);
+}
+
+function monthlyBill(o) {
+  const days = Number(o.days || 30);
+  const milkCost =
+    Number(o.blue || 0) * 54 * days +
+    Number(o.green || 0) * 58 * days +
+    Number(o.red || 0) * 64 * days +
+    Number(o.legacyMilk || 0) * 0 * days;
+  const curdCost = Number(o.curd || 0) * 66 * days;
+  return milkCost + curdCost + Number(o.service ?? 150);
+}
+
+function estimateBill() {
+  const days = number("billDays") || 30;
+  const total =
+    number("blueQty") * 54 * days +
+    number("greenQty") * 58 * days +
+    number("redQty") * 64 * days +
+    number("curdQty") * 66 * days +
+    number("serviceCharge");
+  $("estimatedBill").textContent = money(total);
+}
+
+["blueQty","greenQty","redQty","curdQty","billDays","serviceCharge"]
+.forEach(id => $(id).addEventListener("input", estimateBill));
+
+/* Login */
+$("loginButton").addEventListener("click", async () => {
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  if (!email || !password) {
+    showMessage("Enter your email and password.", true);
+    return;
+  }
+  $("loginButton").disabled = true;
+  showMessage("Logging in...");
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+  } catch (error) {
+    showMessage(error.message, true);
+    $("loginButton").disabled = false;
+  }
+});
+
+$("logoutButton").addEventListener("click", () => auth.signOut());
+
+auth.onAuthStateChanged(async user => {
+  $("loginButton").disabled = false;
+  if (!user) {
+    $("loginPanel").classList.remove("hidden");
+    $("appMain").classList.add("hidden");
+    $("loginUser").textContent = "";
+    setSync("Logged out");
+    return;
+  }
+
+  $("loginPanel").classList.add("hidden");
+  $("appMain").classList.remove("hidden");
+  $("loginUser").textContent = user.email || "Signed in";
+  setSync("Loading your saved customer data...");
+
+  try {
+    const snapshot = await db.ref("deliveryData").once("value");
+    const remote = snapshot.val();
+
+    if (remote && Object.keys(remote).length) {
+      const list = Array.isArray(remote) ? remote : Object.values(remote);
+      orders = list.map(normaliseOrder);
+      setSync("Connected to Firebase. Customer data loaded.");
+    } else {
+      const local = localStorage.getItem("sfv_delivery_data_v2") ||
+                    localStorage.getItem("sfv_delivery_data");
+      if (local) {
+        try {
+          const parsed = JSON.parse(local);
+          if (Array.isArray(parsed) && parsed.length) {
+            orders = parsed.map(normaliseOrder);
+            await db.ref("deliveryData").set(orders);
+            setSync("Previous browser data copied to Firebase.");
+          } else {
+            orders = [];
+            setSync("Firebase is connected. No customer records found yet.");
+          }
+        } catch (e) {
+          orders = [];
+          setSync("Firebase is connected. No customer records found yet.");
+        }
+      } else {
+        orders = [];
+        setSync("Firebase is connected. No customer records found yet.");
+      }
+    }
+
+    const boysSnapshot = await db.ref("deliveryBoys").once("value");
+    const boys = boysSnapshot.val();
+    deliveryBoys = boys ? (Array.isArray(boys) ? boys : Object.values(boys)) : [];
+    localStorage.setItem("sfv_delivery_data_v2", JSON.stringify(orders));
+    render();
+    renderBoys();
+  } catch (error) {
+    setSync("Firebase error: " + error.message);
+  }
+});
+
+/* Save data to the same Firebase path used by your earlier app */
+async function saveData() {
+  localStorage.setItem("sfv_delivery_data_v2", JSON.stringify(orders));
+  if (!auth.currentUser) {
+    setSync("Not signed in. Changes saved only in this browser.");
+    return;
+  }
+  try {
+    setSync("Saving to Firebase...");
+    await db.ref("deliveryData").set(orders);
+    setSync("Saved successfully to Firebase.");
+  } catch (error) {
+    setSync("Firebase save failed: " + error.message);
+    alert("Firebase save failed. Please check your internet connection.");
+  }
+}
+
+async function saveBoys() {
+  if (auth.currentUser) {
+    await db.ref("deliveryBoys").set(deliveryBoys);
+  }
+}
+
+/* Add / update order */
+$("saveOrderButton").addEventListener("click", async () => {
+  const block = Number($("formBlock").value);
+  const flat = $("formFlat").value.trim();
+  if (!flat) {
+    alert("Please enter the flat number.");
+    return;
+  }
+
+  const blue = number("blueQty");
+  const green = number("greenQty");
+  const red = number("redQty");
+  const curd = number("curdQty");
+
+  if (blue + green + red + curd === 0) {
+    if (!confirm("All quantities are zero. This customer will be removed from the ordered customers list. Continue?")) return;
+  }
+
+  const existing = editingId ?
+    orders.find(o => String(o.id) === String(editingId)) : null;
+
+  const record = {
+    id: editingId || Date.now(),
+    block,
+    flat,
+    phone: $("formPhone").value.trim(),
+    blue, green, red, curd,
+    days: number("billDays") || 30,
+    service: number("serviceCharge"),
+    payment: $("formPayment").value,
+    note: $("formNote").value.trim(),
+    done: existing ? !!existing.done : false,
+    screenshot: screenshotData || (existing ? existing.screenshot || "" : "")
+  };
+
+  if (editingId) {
+    const index = orders.findIndex(o => String(o.id) === String(editingId));
+    if (index >= 0) orders[index] = record;
+  } else {
+    orders.push(record);
+  }
+
+  editingId = null;
+  screenshotData = "";
+  clearForm();
+  await saveData();
+  render();
+});
+
+$("paymentScreenshot").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) {
+    screenshotData = "";
+    return;
+  }
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    event.target.value = "";
+    return;
+  }
+  try {
+    screenshotData = await compressImage(file);
+    alert("Payment screenshot attached.");
+  } catch (e) {
+    alert("Could not read this image.");
+  }
+});
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 700 / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.65));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function clearForm() {
+  editingId = null;
+  screenshotData = "";
+  $("formFlat").value = "";
+  $("formPhone").value = "";
+  $("blueQty").value = 0;
+  $("greenQty").value = 0;
+  $("redQty").value = 0;
+  $("curdQty").value = 0;
+  $("billDays").value = 30;
+  $("serviceCharge").value = 150;
+  $("formPayment").value = "Pending";
+  $("formNote").value = "";
+  $("paymentScreenshot").value = "";
+  $("saveOrderButton").textContent = "Save Customer Order";
+  estimateBill();
+}
+$("clearFormButton").addEventListener("click", clearForm);
+
+/* Edit existing customer */
+function editOrder(id) {
+  const o = orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  editingId = o.id;
+  screenshotData = "";
+  $("formBlock").value = o.block;
+  $("formFlat").value = o.flat;
+  $("formPhone").value = o.phone || "";
+  $("blueQty").value = o.blue || 0;
+  $("greenQty").value = o.green || 0;
+  $("redQty").value = o.red || 0;
+  $("curdQty").value = o.curd || 0;
+  $("billDays").value = o.days || 30;
+  $("serviceCharge").value = o.service ?? 150;
+  $("formPayment").value = o.payment || "Pending";
+  $("formNote").value = o.note || "";
+  $("saveOrderButton").textContent = "Update Customer Order";
+  estimateBill();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* Render dashboard and table */
+function render() {
+  const block = $("blockFilter").value;
+  const search = $("searchFlat").value.trim().toLowerCase();
+  const filter = $("customerFilter").value;
+
+  const blockOrders = orders.filter(o =>
+    block === "all" || String(o.block) === block
+  );
+
+  const active = blockOrders.filter(o => milkTotal(o) + Number(o.curd || 0) > 0);
+  const filtered = active.filter(o => {
+    if (search && !o.flat.toLowerCase().includes(search)) return false;
+    if (filter === "pending" && o.payment !== "Pending") return false;
+    if (filter === "paid" && o.payment !== "Paid") return false;
+    return true;
+  });
+
+  $("totalCustomers").textContent = active.length;
+  $("totalMilk").textContent =
+    active.reduce((s,o)=>s+milkTotal(o),0).toFixed(1) + " L";
+  $("totalCurd").textContent =
+    active.reduce((s,o)=>s+Number(o.curd||0),0).toFixed(1) + " L";
+
+  $("pendingAmount").textContent = money(
+    active.filter(o=>o.payment!=="Paid").reduce((s,o)=>s+monthlyBill(o),0)
+  );
+
+  $("blueTotal").textContent =
+    blockOrders.reduce((s,o)=>s+Number(o.blue||0),0).toFixed(1)+" L";
+  $("greenTotal").textContent =
+    blockOrders.reduce((s,o)=>s+Number(o.green||0),0).toFixed(1)+" L";
+  $("redTotal").textContent =
+    blockOrders.reduce((s,o)=>s+Number(o.red||0),0).toFixed(1)+" L";
+  $("curdBlockTotal").textContent =
+    blockOrders.reduce((s,o)=>s+Number(o.curd||0),0).toFixed(1)+" L";
+
+  $("ordersTable").innerHTML = filtered.map(o => {
+    const milkParts = [];
+    if (o.blue) milkParts.push("Blue "+o.blue+"L");
+    if (o.green) milkParts.push("Green "+o.green+"L");
+    if (o.red) milkParts.push("Red "+o.red+"L");
+    if (o.legacyMilk) milkParts.push((o.legacyType||"Other")+" "+o.legacyMilk+"L");
+
+    const phone = o.phone ?
+      `<a href="tel:${escapeAttr(o.phone)}">${escapeHTML(o.phone)}</a>` : "—";
+    const screenshot = o.screenshot ?
+      `<br><a href="${o.screenshot}" target="_blank">View screenshot</a>` : "";
+
+    return `<tr>
+      <td>${o.block}</td>
+      <td><strong>${escapeHTML(o.flat)}</strong></td>
+      <td>${phone}</td>
+      <td>${milkParts.join("<br>") || "—"}</td>
+      <td>${Number(o.curd||0)} L</td>
+      <td><strong>${money(monthlyBill(o))}</strong></td>
+      <td><span class="tag ${o.payment==="Paid"?"paid":"pending"}">${escapeHTML(o.payment)}</span>${screenshot}</td>
+      <td><span class="tag ${o.done?"delivered":"pending"}">${o.done?"Delivered":"Not delivered"}</span></td>
+      <td>${escapeHTML(o.note||"")}</td>
+      <td class="no-print"><div class="actions">
+        <button class="btn-blue" onclick="editOrder('${o.id}')">Edit</button>
+        <button class="btn-green" onclick="togglePayment('${o.id}')">${o.payment==="Paid"?"Mark Pending":"Mark Paid"}</button>
+        <button class="btn-light" onclick="toggleDelivery('${o.id}')">${o.done?"Undo":"Delivered"}</button>
+        <button class="btn-orange" onclick="remind('${o.id}')">WhatsApp</button>
+        <button class="btn-red" onclick="deleteOrder('${o.id}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join("");
+
+  if (!filtered.length) {
+    $("ordersTable").innerHTML =
+      '<tr><td colspan="10">No ordered customers found for this selection.</td></tr>';
+  }
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function escapeAttr(value) {
+  return String(value ?? "").replace(/[^0-9+]/g, "");
+}
+
+async function togglePayment(id) {
+  const o = orders.find(x=>String(x.id)===String(id));
+  if (!o) return;
+  o.payment = o.payment === "Paid" ? "Pending" : "Paid";
+  await saveData();
+  render();
+}
+async function toggleDelivery(id) {
+  const o = orders.find(x=>String(x.id)===String(id));
+  if (!o) return;
+  o.done = !o.done;
+  await saveData();
+  render();
+}
+async function deleteOrder(id) {
+  if (!confirm("Delete this customer order? This cannot be undone unless you have a backup.")) return;
+  orders = orders.filter(x=>String(x.id)!==String(id));
+  await saveData();
+  render();
+}
+function remind(id) {
+  const o = orders.find(x=>String(x.id)===String(id));
+  if (!o || !o.phone) {
+    alert("Please add the customer's phone number first.");
+    return;
+  }
+  const phone = o.phone.replace(/\D/g,"");
+  const text = `Hello, milk delivery payment reminder for Flat ${o.flat}. Your monthly bill is ${money(monthlyBill(o))}. Please make the payment. Thank you.`;
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank");
+}
+
+/* Delivery boys */
+$("addBoyButton").addEventListener("click", async () => {
+  const name = $("boyName").value.trim();
+  if (!name) {
+    alert("Enter delivery boy name.");
+    return;
+  }
+  let photo = "";
+  const file = $("boyPhoto").files[0];
+  if (file) {
+    try { photo = await compressImage(file); }
+    catch(e) { alert("Could not read photo."); return; }
+  }
+  deliveryBoys.push({
+    id:Date.now(),
+    name,
+    phone:$("boyPhone").value.trim(),
+    blocks:$("boyBlocks").value.trim(),
+    photo
+  });
+  $("boyName").value = "";
+  $("boyPhone").value = "";
+  $("boyBlocks").value = "";
+  $("boyPhoto").value = "";
+  await saveBoys();
+  renderBoys();
+});
+
+function renderBoys() {
+  $("deliveryBoyList").innerHTML = deliveryBoys.map(b => `
+    <div class="panel">
+      <div class="row">
+        <div>${b.photo ? `<img src="${b.photo}" alt="Delivery boy" style="width:65px;height:65px;object-fit:cover;border-radius:50%">` : "👤"}</div>
+        <div><strong>${escapeHTML(b.name)}</strong>
+          <div class="small">${escapeHTML(b.phone||"")}</div>
+          <div class="small">Blocks: ${escapeHTML(b.blocks||"Not assigned")}</div>
+        </div>
+        <button class="btn-red" onclick="deleteBoy('${b.id}')">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+async function deleteBoy(id) {
+  if (!confirm("Remove this delivery boy?")) return;
+  deliveryBoys = deliveryBoys.filter(b=>String(b.id)!==String(id));
+  await saveBoys();
+  renderBoys();
+}
+
+/* Filters and print */
+["blockFilter","customerFilter"].forEach(id =>
+  $(id).addEventListener("change",render)
+);
+$("searchFlat").addEventListener("input",render);
+$("refreshButton").addEventListener("click",render);
+$("printButton").addEventListener("click",()=>window.print());
+
+$("csvButton").addEventListener("click",()=>{
+  const rows = [["Block","Flat","Phone","Blue L","Green L","Red L","Curd L","Monthly Bill","Payment","Delivered","Remarks"]];
+  orders.forEach(o=>{
+    if (milkTotal(o)+Number(o.curd||0)===0) return;
+    rows.push([o.block,o.flat,o.phone||"",o.blue||0,o.green||0,o.red||0,o.curd||0,monthlyBill(o),o.payment,o.done?"Yes":"No",o.note||""]);
+  });
+  const csv = rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  downloadFile(csv,"sobha_delivery.csv","text/csv");
+});
+
+/* JSON backup */
+$("backupButton").addEventListener("click",()=>{
+  downloadFile(JSON.stringify({
+    orders,
+    deliveryBoys,
+    backupDate:new Date().toISOString()
+  },null,2),"sobha_forest_view_backup.json","application/json");
+});
+
+function downloadFile(content,name,type) {
+  const blob = new Blob([content],{type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* Restore JSON backup */
+$("restoreButton").addEventListener("click",()=>{
+  const file = $("restoreFile").files[0];
+  if (!file) {
+    alert("Choose a JSON backup file first.");
+    return;
+  }
+  if (!confirm("Restore this backup? It will replace the current customer list and delivery boy list.")) return;
+
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const list = Array.isArray(data) ? data : data.orders;
+      if (!Array.isArray(list)) throw new Error("Invalid backup file");
+      orders = list.map(normaliseOrder);
+      if (Array.isArray(data.deliveryBoys)) deliveryBoys = data.deliveryBoys;
+      await saveData();
+      await saveBoys();
+      render();
+      renderBoys();
+      alert("Backup restored.");
+    } catch(e) {
+      alert("Restore failed: " + e.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+estimateBill();
+</script>
+
+</body>
+</html>
